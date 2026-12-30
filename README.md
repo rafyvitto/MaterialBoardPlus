@@ -50,7 +50,7 @@ Curated keyboard presets ported from [Expressive-Keyboard](https://github.com/ko
 
 | Aurora Expressive Keyboard | Incognito Mode Active | Settings Hub | Themes Submenu |
 |:---:|:---:|:---:|:---:|
-| <img src="docs/screenshots/keyboard-aurora.png" width="200" alt="Aurora Expressive keyboard on device" /> | <img src="docs/screenshots/keyboard-aurora-incognito.png" width="200" alt="Incognito mode active on Aurora Expressive keyboard" /> | <img src="docs/screenshots/settings-expressive.png" width="200" alt="Settings screen" /> | <img src="docs/screenshots/themes-menu.png" width="200" alt="Themes submenu with live swatches" /> |
+| <img src="docs/screenshots/keyboard-aurora.png" width="200" alt="Aurora Expressive keyboard on device" /> | <img src="docs/screenshots/keyboard-aurora-incognito.png" width="200" alt="Incognito mode active on Aurora Expressive keyboard" /> | <img src="docs/screenshots/settings-aurora.jpg" width="200" alt="MaterialBoard+ Settings hub in Aurora Expressive" /> | <img src="docs/screenshots/themes-menu.png" width="200" alt="Themes submenu with live swatches" /> |
 
 ### Typing & Correction
 - **Dual-language autocorrect (EN + ES together):** Words valid in either language are never "corrected". Typos are fixed toward whichever language you are currently writing in, detected automatically from recent words.
@@ -74,7 +74,7 @@ Curated keyboard presets ported from [Expressive-Keyboard](https://github.com/ko
 - **In-app GitHub updater:** Proactive 12-hour update checks with release notes, live APK download progress, package verification, **Skip version** / **Later**, and Android `PackageInstaller` installation (also accessible in **Settings → About**).
 - **Incognito mode:** One-tap toggle in the toolbar with a brief confirmation pill, high-contrast active eye icon, and persistent spacebar indicator. Also activates automatically in incognito/private fields.
 - **Clipboard history:** Pin or delete items; unpinned clips expire after 1 hour; sensitive clipboard content is never saved.
-- **Settings submenus:** Clean, organized hub (**Languages & layout**, **Appearance → Themes**, **Text correction**, **Keys & gestures**, **Sound & vibration**, **Clipboard & privacy**, **Personal dictionary**, **About & Credits**) with smooth non-flashing transitions.
+- **Modernized Settings hub:** Foldate-inspired grouped cards (**Appearance**, **Typing & Input**, **System**) with live value labels, a pill search bar, adaptive two-pane layout on wide/unfolded screens, and an interactive Welcome & setup guide (replayable from **About**).
 - **Appearance:** Dynamic wallpaper colors or fixed accents, 6 palette styles, light/dark/system, Aurora rim glow slider, scalloped M3E badges, key styles (**Tonal**, **Borderless**, **Expressive pills**), and key height scaling.
 
 ## Requirements
