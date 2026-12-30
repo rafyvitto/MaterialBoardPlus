@@ -30,6 +30,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.IntOffset
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.rafyvitto.materialboardplus.ui.components.GitHubUpdateDialogHost
 import com.rafyvitto.materialboardplus.ui.settings.AboutScreen
 import com.rafyvitto.materialboardplus.ui.settings.AppearanceSettingsScreen
 import com.rafyvitto.materialboardplus.ui.settings.CorrectionSettingsScreen
@@ -150,6 +151,7 @@ class MainActivity : ComponentActivity() {
                                 Route.CREDITS -> CreditsScreen(onBack = { vm.back() })
                             }
                         }
+                        GitHubUpdateDialogHost()
                     }
                 }
             }

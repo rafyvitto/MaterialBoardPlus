@@ -4,6 +4,11 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
@@ -27,14 +32,25 @@ import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Code
+import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.LocalCafe
+import androidx.compose.material.icons.filled.NewReleases
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -45,21 +61,30 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import com.rafyvitto.materialboardplus.R
+import com.rafyvitto.materialboardplus.ui.components.InAppUpdateActionBlock
 import com.rafyvitto.materialboardplus.ui.components.PageScaffold
+import com.rafyvitto.materialboardplus.ui.components.openUnknownAppsPermission
 import com.rafyvitto.materialboardplus.ui.theme.ExpressiveButton
 import com.rafyvitto.materialboardplus.ui.theme.ExpressiveButtonSize
 import com.rafyvitto.materialboardplus.ui.theme.ExpressiveButtonVariant
 import com.rafyvitto.materialboardplus.ui.theme.ExpressiveHeroBadge
+import com.rafyvitto.materialboardplus.ui.theme.ExpressiveLoadingIndicator
 import com.rafyvitto.materialboardplus.ui.theme.LocalGlass
 import com.rafyvitto.materialboardplus.ui.theme.M3ExpressivePolygons
 import com.rafyvitto.materialboardplus.ui.theme.glassBorder
 import com.rafyvitto.materialboardplus.ui.theme.glassSheen
+import com.rafyvitto.materialboardplus.update.GitHubReleaseInfo
+import com.rafyvitto.materialboardplus.update.GitHubReleaseUpdateMath
+import com.rafyvitto.materialboardplus.update.GitHubUpdateManager
+import com.rafyvitto.materialboardplus.update.InAppInstallStage
+import com.rafyvitto.materialboardplus.update.ReleaseUpdateStatus
 
 private const val REPO_OWNER = "rafyvitto"
 private const val REPO_NAME = "MaterialBoardPlus"
@@ -68,8 +93,8 @@ private const val ISSUES_URL = "$REPO_URL/issues"
 private const val KOFI_URL = "https://ko-fi.com/rafyvitto"
 
 /**
- * About page matching PhoneMaterial+'s card-based layout: developer hero card with GitHub &
- * issue-report buttons, offline privacy card, Ko-fi support card, and link to Credits sub-page.
+ * About page matching PhoneMaterial+ & LauncherMaterialPlus: developer hero card, shared live
+ * in-app GitHub Releases updater card, Ko-fi support card, and Credits sub-page link.
  */
 @Composable
 fun AboutScreen(
@@ -77,7 +102,14 @@ fun AboutScreen(
     onOpenCredits: () -> Unit,
 ) {
     val context = LocalContext.current
-    val versionName = remember { installedVersion(context) }
+    val versionName = remember(context) { GitHubUpdateManager.installedVersion(context) }
+    val updateState by GitHubUpdateManager.state.collectAsState()
+
+    LaunchedEffect(versionName) {
+        if (updateState.status is ReleaseUpdateStatus.Idle) {
+            GitHubUpdateManager.checkNow(context, versionName, forceRefresh = false)
+        }
+    }
 
     PageScaffold(title = "About", onBack = onBack) { padding ->
         Column(
@@ -89,7 +121,15 @@ fun AboutScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             DeveloperCard(versionName)
-            OfflinePrivacyCard()
+            UpdateCard(
+                versionName = versionName,
+                status = updateState.status,
+                installStage = updateState.installStage,
+                onCheck = { force -> GitHubUpdateManager.checkNow(context, versionName, forceRefresh = force) },
+                onStartUpdate = { release -> GitHubUpdateManager.startUpdate(context, release) },
+                onCancelDownload = { GitHubUpdateManager.cancelDownload() },
+                onRequestInstallPermission = { openUnknownAppsPermission(context) },
+            )
             SupportCard()
             CreditsEntryCard(onClick = onOpenCredits)
         }
@@ -136,14 +176,14 @@ private fun DeveloperCard(versionName: String) {
             Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
             Text("by $REPO_OWNER • v$versionName", style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
             Text(
-                "A private, offline Material 3 Expressive keyboard with English & Spanish correction at the same time.",
+                "A private Material 3 Expressive keyboard with English & Spanish correction. Typing and clipboard data stay on-device; internet is used only for GitHub updates.",
                 style = MaterialTheme.typography.bodySmall,
                 color = cs.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             )
             Surface(shape = RoundedCornerShape(50), color = cs.tertiaryContainer, contentColor = cs.onTertiaryContainer) {
                 Text(
-                    "Early alpha • 100% offline",
+                    "Early alpha • on-device typing",
                     style = MaterialTheme.typography.labelMedium,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
                 )
@@ -179,7 +219,7 @@ private fun DeveloperCard(versionName: String) {
     }
 }
 
-/** Displays the installed launcher icon without any network call (keeps the app strictly offline). */
+/** Displays the installed launcher icon without any network call. */
 @Composable
 private fun AppAvatar(onClick: () -> Unit) {
     val context = LocalContext.current
@@ -212,30 +252,177 @@ private fun AppAvatar(onClick: () -> Unit) {
     }
 }
 
-// ---- Offline Privacy Card ---------------------------------------------------------------------
+// ---- App Updates ------------------------------------------------------------------------------
 
 @Composable
-private fun OfflinePrivacyCard() {
+private fun UpdateCard(
+    versionName: String,
+    status: ReleaseUpdateStatus,
+    installStage: InAppInstallStage,
+    onCheck: (force: Boolean) -> Unit,
+    onStartUpdate: (GitHubReleaseInfo) -> Unit,
+    onCancelDownload: () -> Unit,
+    onRequestInstallPermission: () -> Unit,
+) {
+    val context = LocalContext.current
     val cs = MaterialTheme.colorScheme
-    AboutCard(shape = RoundedCornerShape(24.dp), color = cs.surfaceContainerLow) {
-        Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
-            ExpressiveHeroBadge(
-                Icons.Filled.CheckCircle,
-                size = 48.dp,
-                shape = M3ExpressivePolygons.Clover4Leaf,
-                containerColor = cs.secondaryContainer,
-                contentColor = cs.onSecondaryContainer,
-            )
-            Column(Modifier.weight(1f).padding(start = 14.dp)) {
-                Text("Works completely offline", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                Text(
-                    "No INTERNET permission. Everything you type, learn, and copy stays on this device.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = cs.onSurfaceVariant,
+    val available = status is ReleaseUpdateStatus.UpdateAvailable
+    AboutCard(
+        shape = RoundedCornerShape(24.dp),
+        color = if (available) cs.primaryContainer.copy(alpha = 0.36f) else cs.surfaceContainerLow,
+        borderWidth = if (available) 1.25f else 1f,
+    ) {
+        Column(
+            Modifier.fillMaxWidth().padding(18.dp).animateContentSize(),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                AnimatedContent(status::class, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "updateBadge") { kind ->
+                    when (kind) {
+                        ReleaseUpdateStatus.Checking::class -> Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                            ExpressiveLoadingIndicator(size = 44.dp)
+                        }
+                        ReleaseUpdateStatus.UpdateAvailable::class -> ExpressiveHeroBadge(
+                            Icons.Filled.NewReleases,
+                            size = 48.dp,
+                            shape = M3ExpressivePolygons.Sunny,
+                        )
+                        ReleaseUpdateStatus.UpToDate::class -> ExpressiveHeroBadge(
+                            Icons.Filled.CheckCircle,
+                            size = 48.dp,
+                            shape = M3ExpressivePolygons.Clover4Leaf,
+                            containerColor = cs.secondaryContainer,
+                            contentColor = cs.onSecondaryContainer,
+                        )
+                        ReleaseUpdateStatus.Error::class -> ExpressiveHeroBadge(
+                            Icons.Filled.ErrorOutline,
+                            size = 48.dp,
+                            containerColor = cs.errorContainer,
+                            contentColor = cs.onErrorContainer,
+                        )
+                        else -> ExpressiveHeroBadge(Icons.Filled.SystemUpdate, size = 48.dp)
+                    }
+                }
+                Column(Modifier.weight(1f).padding(start = 14.dp)) {
+                    Text(updateTitle(status), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text(
+                        updateSubtitle(versionName, status),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (status is ReleaseUpdateStatus.Error) cs.error else cs.onSurfaceVariant,
+                    )
+                }
+            }
+
+            if (status is ReleaseUpdateStatus.UpdateAvailable) {
+                ReleaseNotes(status.release)
+                InAppUpdateActionBlock(
+                    release = status.release,
+                    installStage = installStage,
+                    onStartUpdate = { onStartUpdate(status.release) },
+                    onCancelDownload = onCancelDownload,
+                    onRequestInstallPermission = onRequestInstallPermission,
+                    onOpenUrl = { url -> openUrl(context, url) },
                 )
+            } else {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    when (status) {
+                        is ReleaseUpdateStatus.UpToDate -> {
+                            ExpressiveButton(
+                                onClick = { onCheck(true) },
+                                variant = ExpressiveButtonVariant.TONAL,
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(8.dp))
+                                Text("Check again", maxLines = 1)
+                            }
+                            ExpressiveButton(
+                                onClick = { openUrl(context, status.release.htmlUrl) },
+                                variant = ExpressiveButtonVariant.OUTLINED,
+                            ) {
+                                Text("Release notes", maxLines = 1)
+                            }
+                        }
+                        is ReleaseUpdateStatus.Error -> {
+                            ExpressiveButton(
+                                onClick = { onCheck(true) },
+                                variant = ExpressiveButtonVariant.TONAL,
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                Text("Try again", maxLines = 1)
+                            }
+                            ExpressiveButton(
+                                onClick = { openUrl(context, status.releasesPageUrl) },
+                                variant = ExpressiveButtonVariant.OUTLINED,
+                            ) {
+                                Text("Open Releases", maxLines = 1)
+                            }
+                        }
+                        ReleaseUpdateStatus.Idle -> ExpressiveButton(
+                            onClick = { onCheck(true) },
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Text("Check for updates", maxLines = 1)
+                        }
+                        ReleaseUpdateStatus.Checking -> Unit
+                        is ReleaseUpdateStatus.UpdateAvailable -> Unit
+                    }
+                }
             }
         }
     }
+}
+
+@Composable
+private fun ReleaseNotes(release: GitHubReleaseInfo) {
+    if (release.body.isBlank()) return
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    val cs = MaterialTheme.colorScheme
+    Surface(shape = RoundedCornerShape(16.dp), color = cs.surfaceContainerHigh.copy(alpha = 0.78f), modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(14.dp).animateContentSize()) {
+            Text(
+                "WHAT'S NEW IN ${release.tagName.uppercase()}",
+                style = MaterialTheme.typography.labelSmall,
+                fontFamily = FontFamily.Monospace,
+                fontWeight = FontWeight.Bold,
+                color = cs.primary,
+            )
+            Spacer(Modifier.size(6.dp))
+            Text(
+                release.body,
+                style = MaterialTheme.typography.bodySmall,
+                maxLines = if (expanded) Int.MAX_VALUE else 6,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (release.body.length > 260) {
+                TextButton(onClick = { expanded = !expanded }) { Text(if (expanded) "Show less" else "Show more") }
+            }
+        }
+    }
+}
+
+private fun updateTitle(status: ReleaseUpdateStatus): String = when (status) {
+    ReleaseUpdateStatus.Idle -> "App updates"
+    ReleaseUpdateStatus.Checking -> "Checking GitHub Releases…"
+    is ReleaseUpdateStatus.UpToDate -> "You're up to date"
+    is ReleaseUpdateStatus.UpdateAvailable -> "Update available (${status.release.tagName})"
+    is ReleaseUpdateStatus.Error -> "Couldn't check for updates"
+}
+
+private fun updateSubtitle(installed: String, status: ReleaseUpdateStatus): String = when (status) {
+    ReleaseUpdateStatus.Idle -> "Installed: v$installed • Check GitHub for newer APKs"
+    ReleaseUpdateStatus.Checking -> "Installed: v$installed"
+    is ReleaseUpdateStatus.UpToDate -> buildString {
+        append("Installed v$installed matches ${status.release.tagName}")
+        GitHubReleaseUpdateMath.formatPublishedDate(status.release.publishedAt)?.let { append(" ($it)") }
+    }
+    is ReleaseUpdateStatus.UpdateAvailable -> listOfNotNull(
+        "Installed v$installed",
+        GitHubReleaseUpdateMath.formatAssetSize(status.release.apkSizeBytes),
+        GitHubReleaseUpdateMath.formatPublishedDate(status.release.publishedAt),
+        if (status.release.isPrerelease) "Pre-release" else null,
+    ).joinToString(" • ")
+    is ReleaseUpdateStatus.Error -> status.message
 }
 
 // ---- Support & Credits ------------------------------------------------------------------------
@@ -322,13 +509,13 @@ private val CREDITS = listOf(
         "PhoneMaterial+ (rafyvitto)",
         "Theme engine, Aurora Expressive design system, M3 Expressive components & glass chrome",
         "rafyvitto/PhoneMaterialPlus",
-        "https://github.com/rafyvitto/PhonePlus",
+        "https://github.com/rafyvitto/PhoneMaterialPlus",
     ),
     Credit(
-        "MotoFoldCher (rafyvitto)",
-        "Seed color generator, motion curves & Frosted / Liquid Glass engine foundations",
-        "rafyvitto/MotoFoldCher",
-        "https://github.com/rafyvitto/MotoFoldCher",
+        "LauncherMaterialPlus (rafyvitto)",
+        "Seed color generator, motion curves, glass engine foundations & in-app GitHub updater",
+        "rafyvitto/LauncherMaterialPlus",
+        "https://github.com/rafyvitto/LauncherMaterialPlus",
     ),
     Credit(
         "QWEA0 — Liquid-Glass-Android",
@@ -408,9 +595,6 @@ private fun AboutCard(
         content = content,
     )
 }
-
-private fun installedVersion(context: Context): String =
-    runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "1.0"
 
 private fun openUrl(context: Context, url: String) {
     runCatching {

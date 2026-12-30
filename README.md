@@ -5,7 +5,7 @@
 <h1 align="center">MaterialBoard+</h1>
 
 <p align="center">
-  A private, 100% offline Android keyboard built with Jetpack Compose and Material 3 Expressive,<br/>
+  A private Android keyboard built with Jetpack Compose and Material 3 Expressive,<br/>
   with simultaneous <b>English + Spanish</b> prediction, curated theme presets, and<br/>
   <b>Aurora Expressive</b>, <b>Material 3 Frosted</b>, and <b>Liquid Glass</b> design systems.
 </p>
@@ -70,7 +70,8 @@ Curated keyboard presets ported from [Expressive-Keyboard](https://github.com/ko
 - **Field-aware:** Adapts Enter icon and bottom-row keys for email, URL, number, and phone fields; disables learning and suggestions in password/private fields.
 
 ### Privacy & Customization
-- **100% offline:** Zero `INTERNET` permission — everything you type, copy, and learn stays strictly on your device.
+- **On-device typing & clipboard:** Everything you type, copy, and learn stays strictly on your device. Internet access is used solely by the GitHub updater to check for and optionally download new releases.
+- **In-app GitHub updater:** Proactive 12-hour update checks with release notes, live APK download progress, package verification, **Skip version** / **Later**, and Android `PackageInstaller` installation (also accessible in **Settings → About**).
 - **Incognito mode:** One-tap toggle in the toolbar with a brief confirmation pill, high-contrast active eye icon, and persistent spacebar indicator. Also activates automatically in incognito/private fields.
 - **Clipboard history:** Pin or delete items; unpinned clips expire after 1 hour; sensitive clipboard content is never saved.
 - **Settings submenus:** Clean, organized hub (**Languages & layout**, **Appearance → Themes**, **Text correction**, **Keys & gestures**, **Sound & vibration**, **Clipboard & privacy**, **Personal dictionary**, **About & Credits**) with smooth non-flashing transitions.
@@ -112,7 +113,7 @@ Download the signed APK from the [Releases](https://github.com/rafyvitto/Materia
 MaterialBoard+ stands on the shoulders of these projects:
 
 - **[PhoneMaterial+](https://github.com/rafyvitto/PhoneMaterialPlus)** (by rafyvitto) — Theme engine, Aurora Expressive design system, Material 3 Expressive components, glass chrome, and app aesthetic (GPL-3.0).
-- **[MotoFoldCher](https://github.com/rafyvitto/MotoFoldCher)** (by rafyvitto) — Seed color generator, motion curves, and Frosted / Liquid Glass engine foundations (GPL-3.0).
+- **[LauncherMaterialPlus](https://github.com/rafyvitto/LauncherMaterialPlus)** (by rafyvitto) — Seed color generator, motion curves, Frosted / Liquid Glass engine foundations, and in-app GitHub updater (GPL-3.0).
 - **[Expressive-Keyboard](https://github.com/kotlalipopus/Expressive-Keyboard)** (by kotlalipopus) — Color palettes and styling inspiration for the built-in theme presets.
 - **[Chris Banes / Haze](https://github.com/chrisbanes/haze)** — Real-time backdrop blur (`hazeBlur`) and refractive glass (`hazeGlass`) (Apache-2.0).
 - **[QWEA0 / Liquid-Glass-Android](https://github.com/QWEA0/Liquid-Glass-Android)** — AGSL lens-rim refraction shader and gravity-sensor specular light (MIT).

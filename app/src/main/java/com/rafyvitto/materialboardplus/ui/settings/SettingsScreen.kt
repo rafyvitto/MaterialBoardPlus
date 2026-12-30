@@ -552,7 +552,7 @@ fun PrivacySettingsScreen(vm: SettingsViewModel) {
             ToggleRow(2, 3, Icons.Filled.VisibilityOff, "Incognito mode", "Don't learn words or save clipboard items. Always on in private fields", s.incognito) { v -> vm.update { setIncognito(v) } }
         }
         Text(
-            "MaterialBoard+ works fully offline: it has no internet permission, and everything it learns stays on this device.",
+            "Everything you type, learn, and copy stays on this device. Internet access is used only to check GitHub for app updates and download new releases when you choose.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(start = 12.dp, top = 12.dp, end = 12.dp),
