@@ -78,6 +78,9 @@ data class KeyboardSettings(
     val clipboardSuggestion: Boolean = true,
     /** Never learn words or store clipboard items. Also forced on in incognito fields. */
     val incognito: Boolean = false,
+    // ---- Onboarding ----------------------------------------------------------------------------
+    /** Whether the user has completed or skipped the welcome setup tour. */
+    val hasCompletedOnboarding: Boolean = false,
 )
 
 class SettingsRepository(private val context: Context) {
@@ -116,6 +119,7 @@ class SettingsRepository(private val context: Context) {
         val clipboard = booleanPreferencesKey("clipboard_history")
         val clipboardSuggestion = booleanPreferencesKey("clipboard_suggestion")
         val incognito = booleanPreferencesKey("incognito")
+        val hasCompletedOnboarding = booleanPreferencesKey("has_completed_onboarding")
     }
 
     val settings: Flow<KeyboardSettings> = context.settingsStore.data.map { it.toSettings() }
@@ -162,6 +166,7 @@ class SettingsRepository(private val context: Context) {
             clipboardHistory = this[Keys.clipboard] ?: d.clipboardHistory,
             clipboardSuggestion = this[Keys.clipboardSuggestion] ?: d.clipboardSuggestion,
             incognito = this[Keys.incognito] ?: d.incognito,
+            hasCompletedOnboarding = this[Keys.hasCompletedOnboarding] ?: d.hasCompletedOnboarding,
         )
     }
 
@@ -202,4 +207,5 @@ class SettingsRepository(private val context: Context) {
     suspend fun setClipboardHistory(v: Boolean) = set { it[Keys.clipboard] = v }
     suspend fun setClipboardSuggestion(v: Boolean) = set { it[Keys.clipboardSuggestion] = v }
     suspend fun setIncognito(v: Boolean) = set { it[Keys.incognito] = v }
+    suspend fun setOnboardingCompleted(v: Boolean) = set { it[Keys.hasCompletedOnboarding] = v }
 }

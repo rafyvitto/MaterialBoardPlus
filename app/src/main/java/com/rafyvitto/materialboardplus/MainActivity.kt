@@ -22,7 +22,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
@@ -51,10 +53,11 @@ import com.rafyvitto.materialboardplus.ui.theme.LocalGlass
 import com.rafyvitto.materialboardplus.ui.theme.LocalHueBackground
 import com.rafyvitto.materialboardplus.ui.theme.MaterialBoardTheme
 import com.rafyvitto.materialboardplus.ui.theme.PlainDarkBackground
+import com.rafyvitto.materialboardplus.ui.welcome.WelcomeOnboardingScreen
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 
-/** Settings app: keyboard setup, submenu preferences, personal dictionary, and about screen. */
+/** Settings app: welcome onboarding, Foldate settings hierarchy, personal dictionary, and about screen. */
 class MainActivity : ComponentActivity() {
 
     private val vm: SettingsViewModel by viewModels()
@@ -64,9 +67,14 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             val settings by vm.settings.collectAsStateWithLifecycle()
+            val loadedSettings by vm.repo.current.collectAsStateWithLifecycle()
+            var reopenWelcome by rememberSaveable { mutableStateOf(false) }
+            val showWelcome = reopenWelcome || (loadedSettings != null && !loadedSettings!!.hasCompletedOnboarding)
+
             // The keyboard picker is a dialog: re-check the setup state when focus returns.
             val focused = LocalWindowInfo.current.isWindowFocused
             LaunchedEffect(focused) { if (focused) vm.refreshSetup() }
+
             MaterialBoardTheme(options = settings.theme) {
                 val glass = LocalGlass.current
                 val appHaze = rememberHazeState()
@@ -112,46 +120,64 @@ class MainActivity : ComponentActivity() {
                     CompositionLocalProvider(LocalGlass provides glass.copy(hazeState = if (glass.active) appHaze else null)) {
                         val focusManager = LocalFocusManager.current
                         val keyboardController = LocalSoftwareKeyboardController.current
-                        LaunchedEffect(vm.route) {
+                        LaunchedEffect(vm.route, showWelcome) {
                             focusManager.clearFocus(force = true)
                             keyboardController?.hide()
                         }
-                        BackHandler(enabled = vm.backStack.size > 1) { vm.back() }
-                        val depth = vm.backStack.size
-                        var lastDepth by remember { mutableIntStateOf(depth) }
-                        val forward = depth >= lastDepth
-                        SideEffect { lastDepth = depth }
-                        AnimatedContent(
-                            targetState = vm.route,
-                            transitionSpec = {
-                                val spec = tween<IntOffset>(durationMillis = 260, easing = FastOutSlowInEasing)
-                                if (forward) {
-                                    slideInHorizontally(spec) { it } togetherWith slideOutHorizontally(spec) { -it }
-                                } else {
-                                    slideInHorizontally(spec) { -it } togetherWith slideOutHorizontally(spec) { it }
-                                } using SizeTransform(clip = false)
-                            },
-                            contentKey = { it },
-                            label = "route",
-                        ) { route ->
-                            when (route) {
-                                Route.HOME -> SettingsScreen(vm)
-                                Route.LANGUAGES -> LanguagesSettingsScreen(vm)
-                                Route.APPEARANCE -> AppearanceSettingsScreen(vm)
-                                Route.THEMES -> ThemesSettingsScreen(vm)
-                                Route.CORRECTION -> CorrectionSettingsScreen(vm)
-                                Route.KEYS -> KeysSettingsScreen(vm)
-                                Route.FEEDBACK -> FeedbackSettingsScreen(vm)
-                                Route.PRIVACY -> PrivacySettingsScreen(vm)
-                                Route.DICTIONARY -> PersonalDictionaryScreen(vm)
-                                Route.ABOUT -> AboutScreen(
-                                    onBack = { vm.back() },
-                                    onOpenCredits = { vm.navigate(Route.CREDITS) },
-                                )
-                                Route.CREDITS -> CreditsScreen(onBack = { vm.back() })
+
+                        if (showWelcome) {
+                            BackHandler(enabled = reopenWelcome) { reopenWelcome = false }
+                            WelcomeOnboardingScreen(
+                                vm = vm,
+                                onComplete = {
+                                    reopenWelcome = false
+                                    if (!settings.hasCompletedOnboarding) {
+                                        vm.update { setOnboardingCompleted(true) }
+                                    }
+                                },
+                            )
+                        } else {
+                            BackHandler(enabled = vm.backStack.size > 1) { vm.back() }
+                            val depth = vm.backStack.size
+                            var lastDepth by remember { mutableIntStateOf(depth) }
+                            val forward = depth >= lastDepth
+                            SideEffect { lastDepth = depth }
+                            AnimatedContent(
+                                targetState = vm.route,
+                                transitionSpec = {
+                                    val spec = tween<IntOffset>(durationMillis = 260, easing = FastOutSlowInEasing)
+                                    if (forward) {
+                                        slideInHorizontally(spec) { it } togetherWith slideOutHorizontally(spec) { -it }
+                                    } else {
+                                        slideInHorizontally(spec) { -it } togetherWith slideOutHorizontally(spec) { it }
+                                    } using SizeTransform(clip = false)
+                                },
+                                contentKey = { it },
+                                label = "route",
+                            ) { route ->
+                                when (route) {
+                                    Route.HOME -> SettingsScreen(
+                                        vm = vm,
+                                        onOpenWelcome = { reopenWelcome = true },
+                                    )
+                                    Route.LANGUAGES -> LanguagesSettingsScreen(vm)
+                                    Route.APPEARANCE -> AppearanceSettingsScreen(vm)
+                                    Route.THEMES -> ThemesSettingsScreen(vm)
+                                    Route.CORRECTION -> CorrectionSettingsScreen(vm)
+                                    Route.KEYS -> KeysSettingsScreen(vm)
+                                    Route.FEEDBACK -> FeedbackSettingsScreen(vm)
+                                    Route.PRIVACY -> PrivacySettingsScreen(vm)
+                                    Route.DICTIONARY -> PersonalDictionaryScreen(vm)
+                                    Route.ABOUT -> AboutScreen(
+                                        onBack = { vm.back() },
+                                        onOpenCredits = { vm.navigate(Route.CREDITS) },
+                                        onOpenWelcome = { reopenWelcome = true },
+                                    )
+                                    Route.CREDITS -> CreditsScreen(onBack = { vm.back() })
+                                }
                             }
                         }
-                        GitHubUpdateDialogHost()
+                        GitHubUpdateDialogHost(enabled = !showWelcome)
                     }
                 }
             }

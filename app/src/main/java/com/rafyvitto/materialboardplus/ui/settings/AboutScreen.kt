@@ -29,6 +29,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Code
@@ -100,6 +101,29 @@ private const val KOFI_URL = "https://ko-fi.com/rafyvitto"
 fun AboutScreen(
     onBack: () -> Unit,
     onOpenCredits: () -> Unit,
+    onOpenWelcome: () -> Unit = {},
+) {
+    PageScaffold(title = "About", onBack = onBack) { padding ->
+        Column(
+            modifier = Modifier
+                .verticalScroll(rememberScrollState())
+                .padding(padding)
+                .padding(horizontal = 16.dp)
+                .padding(bottom = 32.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            AboutContent(
+                onOpenCredits = onOpenCredits,
+                onOpenWelcome = onOpenWelcome,
+            )
+        }
+    }
+}
+
+@Composable
+internal fun AboutContent(
+    onOpenCredits: () -> Unit,
+    onOpenWelcome: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val versionName = remember(context) { GitHubUpdateManager.installedVersion(context) }
@@ -111,29 +135,19 @@ fun AboutScreen(
         }
     }
 
-    PageScaffold(title = "About", onBack = onBack) { padding ->
-        Column(
-            modifier = Modifier
-                .verticalScroll(rememberScrollState())
-                .padding(padding)
-                .padding(horizontal = 16.dp)
-                .padding(bottom = 32.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            DeveloperCard(versionName)
-            UpdateCard(
-                versionName = versionName,
-                status = updateState.status,
-                installStage = updateState.installStage,
-                onCheck = { force -> GitHubUpdateManager.checkNow(context, versionName, forceRefresh = force) },
-                onStartUpdate = { release -> GitHubUpdateManager.startUpdate(context, release) },
-                onCancelDownload = { GitHubUpdateManager.cancelDownload() },
-                onRequestInstallPermission = { openUnknownAppsPermission(context) },
-            )
-            SupportCard()
-            CreditsEntryCard(onClick = onOpenCredits)
-        }
-    }
+    DeveloperCard(versionName)
+    UpdateCard(
+        versionName = versionName,
+        status = updateState.status,
+        installStage = updateState.installStage,
+        onCheck = { force -> GitHubUpdateManager.checkNow(context, versionName, forceRefresh = force) },
+        onStartUpdate = { release -> GitHubUpdateManager.startUpdate(context, release) },
+        onCancelDownload = { GitHubUpdateManager.cancelDownload() },
+        onRequestInstallPermission = { openUnknownAppsPermission(context) },
+    )
+    SupportCard()
+    WelcomeGuideEntryCard(onClick = onOpenWelcome)
+    CreditsEntryCard(onClick = onOpenCredits)
 }
 
 /** Credits sub-page: open-source libraries, design systems, word lists, and license. */
@@ -473,6 +487,31 @@ private fun SupportCard() {
                     Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun WelcomeGuideEntryCard(onClick: () -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    AboutCard(shape = RoundedCornerShape(24.dp), onClick = onClick) {
+        Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
+            ExpressiveHeroBadge(
+                Icons.Filled.AutoAwesome,
+                size = 48.dp,
+                shape = M3ExpressivePolygons.Sunny,
+                containerColor = cs.primaryContainer,
+                contentColor = cs.onPrimaryContainer,
+            )
+            Column(Modifier.weight(1f).padding(start = 14.dp)) {
+                Text("Welcome & setup guide", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text(
+                    "Replay the interactive feature showcase & keyboard setup",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = cs.onSurfaceVariant,
+                )
+            }
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = cs.onSurfaceVariant)
         }
     }
 }
