@@ -66,6 +66,7 @@ import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.Wallpaper
 import androidx.compose.material.icons.filled.WaterDrop
+import androidx.compose.material.icons.filled.Whatshot
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -83,6 +84,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
@@ -109,9 +111,13 @@ import com.rafyvitto.materialboardplus.ui.theme.KeyboardThemePreset
 import com.rafyvitto.materialboardplus.ui.theme.LocalGlass
 import com.rafyvitto.materialboardplus.ui.theme.M3ExpressiveMotion
 import com.rafyvitto.materialboardplus.ui.theme.M3ExpressivePolygons
+import com.rafyvitto.materialboardplus.ui.theme.RedCrimsonAccent
+import com.rafyvitto.materialboardplus.ui.theme.RedCrimsonMath
+import com.rafyvitto.materialboardplus.ui.theme.RedCrimsonSurfaceMode
 import com.rafyvitto.materialboardplus.ui.theme.auroraAccentBrush
 import com.rafyvitto.materialboardplus.ui.theme.generateStyledColorScheme
 import com.rafyvitto.materialboardplus.ui.theme.previewColors
+import com.rafyvitto.materialboardplus.ui.theme.redCrimsonAccentBrush
 import com.rafyvitto.materialboardplus.ui.theme.resolveBadgeShape
 import kotlin.math.roundToInt
 
@@ -126,7 +132,7 @@ enum class SettingsDestination(
         route = Route.APPEARANCE,
         title = "Appearance",
         group = SettingsGroup.APPEARANCE,
-        keywords = "appearance design system aurora expressive frosted liquid glass dark light theme accent color style key height scalloped rim glow",
+        keywords = "appearance design system red crimson obsidian oled aurora expressive frosted liquid glass dark light theme accent color style key height scalloped rim glow",
     ),
     THEMES(
         route = Route.THEMES,
@@ -194,6 +200,7 @@ object SettingsSearchCatalog {
     }
 
     fun compactDesignLabel(system: DesignSystem): String = when (system) {
+        DesignSystem.RED_CRIMSON -> "Red Crimson"
         DesignSystem.AURORA -> "Aurora"
         DesignSystem.EXPRESSIVE -> "Expressive"
         DesignSystem.FROSTED -> "Frosted"
@@ -596,12 +603,24 @@ internal fun AppearanceSettingsContent(
 ) {
     val cs = MaterialTheme.colorScheme
     val activeHeroIcon = when (s.theme.designSystem) {
+        DesignSystem.RED_CRIMSON -> Icons.Filled.Whatshot
         DesignSystem.AURORA -> Icons.Filled.AutoAwesome
         DesignSystem.EXPRESSIVE -> Icons.Filled.Palette
         DesignSystem.FROSTED -> Icons.Filled.AcUnit
         DesignSystem.LIQUID -> Icons.Filled.WaterDrop
     }
     val activeHeroBrush = when (s.theme.designSystem) {
+        DesignSystem.RED_CRIMSON -> {
+            val accent = s.theme.crimsonAccent.primaryColor
+            val highlight = s.theme.crimsonAccent.highlightColor
+            Brush.linearGradient(
+                listOf(
+                    Color(0xFF14070B),
+                    lerp(Color(0xFF280914), accent, 0.52f),
+                    lerp(accent, highlight, 0.35f),
+                ),
+            )
+        }
         DesignSystem.AURORA -> Brush.linearGradient(
             listOf(Color(0xFF4B287C), Color(0xFF2F3AC0), Color(0xFF106F84)),
         )
@@ -633,10 +652,13 @@ internal fun AppearanceSettingsContent(
     // Design system grouped card with Foldate wrap pills + style-specific options
     SettingsSectionGroup(
         title = "Design system",
-        footer = if (s.theme.designSystem == DesignSystem.AURORA) {
-            "Aurora Expressive uses the signature aubergine, orchid, and cyan palette in both dark and light modes."
-        } else {
-            "Applies to the keyboard canvas, key surfaces, suggestion strip, and settings chrome."
+        footer = when (s.theme.designSystem) {
+            DesignSystem.RED_CRIMSON ->
+                "Red Crimson pairs Obsidian OLED surfaces, crisp 1dp white-crimson rims, and electric accents."
+            DesignSystem.AURORA ->
+                "Aurora Expressive uses the signature aubergine, orchid, and cyan palette in both dark and light modes."
+            else ->
+                "Applies to the keyboard canvas, key surfaces, suggestion strip, and settings chrome."
         },
     ) {
         Box(modifier = Modifier.padding(16.dp)) {
@@ -648,7 +670,61 @@ internal fun AppearanceSettingsContent(
             )
         }
 
-        if (s.theme.designSystem.isAurora) {
+        if (s.theme.designSystem.isRedCrimson) {
+            SettingsRowDivider(inset = 16.dp)
+            CrimsonRimGlowControl(
+                value = s.theme.crimsonRimGlow,
+                accent = s.theme.crimsonAccent,
+                onValueChange = { v -> vm.update { setCrimsonRimGlow(v) } },
+            )
+            SettingsRowDivider(inset = 16.dp)
+            Column(
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Text(
+                    text = "Accent preset",
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.Medium,
+                    color = cs.onSurface,
+                )
+                SettingsChoicePills(
+                    options = RedCrimsonAccent.entries,
+                    selected = s.theme.crimsonAccent,
+                    label = { it.label },
+                    onPick = { preset -> vm.update { setCrimsonAccent(preset) } },
+                )
+            }
+            SettingsRowDivider(inset = 16.dp)
+            Column(
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Text(
+                    text = "Surface mode",
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.Medium,
+                    color = cs.onSurface,
+                )
+                SettingsSegmentedTrack(
+                    options = RedCrimsonSurfaceMode.entries,
+                    selected = s.theme.crimsonSurface,
+                    label = { it.label },
+                    onPick = { mode -> vm.update { setCrimsonSurface(mode) } },
+                )
+            }
+            if (s.theme.crimsonSurface != RedCrimsonSurfaceMode.OLED_BLACK) {
+                SettingsRowDivider()
+                SettingsToggleRow(
+                    title = "Ambient crimson glow",
+                    subtitle = "Subtle crimson ambient halo over the obsidian canvas",
+                    icon = Icons.Filled.Gradient,
+                    iconTint = cs.primary,
+                    checked = s.theme.hueBackdrop,
+                    onCheckedChange = { v -> vm.update { setHueBackdrop(v) } },
+                )
+            }
+        } else if (s.theme.designSystem.isAurora) {
             SettingsRowDivider(inset = 16.dp)
             AuroraRimGlowControl(
                 value = s.theme.auroraRimGlow,
@@ -686,22 +762,25 @@ internal fun AppearanceSettingsContent(
     }
 
     // Light / Dark / System raised segmented track + Keyboard theme presets shortcut
+    val showDarkTrack = !s.theme.designSystem.isRedCrimson || s.theme.crimsonSurface == RedCrimsonSurfaceMode.SYSTEM
     SettingsSectionGroup(title = "Theme") {
-        Box(modifier = Modifier.padding(16.dp)) {
-            SettingsSegmentedTrack(
-                options = DarkThemeOption.entries,
-                selected = s.theme.darkTheme,
-                label = {
-                    when (it) {
-                        DarkThemeOption.SYSTEM -> "System"
-                        DarkThemeOption.DARK -> "Dark"
-                        DarkThemeOption.LIGHT -> "Light"
-                    }
-                },
-                onPick = { v -> vm.update { setDarkTheme(v) } },
-            )
+        if (showDarkTrack) {
+            Box(modifier = Modifier.padding(16.dp)) {
+                SettingsSegmentedTrack(
+                    options = DarkThemeOption.entries,
+                    selected = s.theme.darkTheme,
+                    label = {
+                        when (it) {
+                            DarkThemeOption.SYSTEM -> "System"
+                            DarkThemeOption.DARK -> "Dark"
+                            DarkThemeOption.LIGHT -> "Light"
+                        }
+                    },
+                    onPick = { v -> vm.update { setDarkTheme(v) } },
+                )
+            }
+            SettingsRowDivider(inset = 16.dp)
         }
-        SettingsRowDivider(inset = 16.dp)
         SettingsMenuRow(
             title = "Keyboard themes",
             subtitle = "Expressive-Keyboard visual presets",
@@ -712,8 +791,8 @@ internal fun AppearanceSettingsContent(
         )
     }
 
-    // Accent & Color style (for non-Aurora systems)
-    if (!s.theme.designSystem.isAurora) {
+    // Accent & Color style (for Expressive / Frosted / Liquid)
+    if (!s.theme.designSystem.isAurora && !s.theme.designSystem.isRedCrimson) {
         SettingsSectionGroup(
             title = "Colors",
             footer = "Accent: ${s.theme.accent.label}",
@@ -1165,6 +1244,88 @@ private fun StylePreview(style: ColorStyleOption) {
                     .size(14.dp)
                     .clip(CircleShape)
                     .background(it),
+            )
+        }
+    }
+}
+
+@Composable
+private fun CrimsonRimGlowControl(
+    value: Float,
+    accent: RedCrimsonAccent,
+    onValueChange: (Float) -> Unit,
+) {
+    val clamped = RedCrimsonMath.clampRimGlow(value)
+    val fraction = (clamped / 1.2f).coerceIn(0f, 1f)
+    val pct = (clamped * 100f).roundToInt()
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                "Crimson rim glow",
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.Medium,
+            )
+            Text(
+                "$pct%",
+                style = MaterialTheme.typography.labelLarge,
+                fontFamily = FontFamily.Monospace,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
+        BoxWithConstraints(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(30.dp)
+                .semantics { contentDescription = "Crimson rim glow $pct percent" }
+                .pointerInput(Unit) {
+                    detectTapGestures { offset ->
+                        if (size.width > 0) onValueChange(((offset.x / size.width) * 1.2f).coerceIn(0f, 1.2f))
+                    }
+                }
+                .pointerInput(Unit) {
+                    detectHorizontalDragGestures { change, _ ->
+                        change.consume()
+                        if (size.width > 0) onValueChange(((change.position.x / size.width) * 1.2f).coerceIn(0f, 1.2f))
+                    }
+                },
+            contentAlignment = Alignment.CenterStart,
+        ) {
+            val trackHeight = 10.dp
+            val thumbWidth = 4.dp
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(trackHeight)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+            ) {
+                if (fraction > 0.005f) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth(fraction)
+                            .height(trackHeight)
+                            .clip(CircleShape)
+                            .background(redCrimsonAccentBrush(accent = accent)),
+                    )
+                }
+            }
+            val usableWidth = (maxWidth - thumbWidth).coerceAtLeast(0.dp)
+            Box(
+                modifier = Modifier
+                    .offset { IntOffset((usableWidth * fraction).roundToPx(), 0) }
+                    .size(width = thumbWidth, height = 26.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.onSurface),
             )
         }
     }

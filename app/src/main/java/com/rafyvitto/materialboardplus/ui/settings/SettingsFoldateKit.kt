@@ -178,8 +178,10 @@ fun SettingsMenuRow(
     onClick: () -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
+    val glass = LocalGlass.current
+    val useMonoValue = glass.isRedCrimson
     val rowBg by animateColorAsState(
-        targetValue = if (selected) cs.primary.copy(alpha = 0.13f) else Color.Transparent,
+        targetValue = if (selected) cs.primary.copy(alpha = if (glass.isRedCrimson) 0.16f else 0.13f) else Color.Transparent,
         animationSpec = tween(180),
         label = "SettingsMenuRowBg",
     )
@@ -192,10 +194,19 @@ fun SettingsMenuRow(
             .semantics { this.selected = selected }
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .heightIn(min = 54.dp)
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+            .padding(start = if (glass.isRedCrimson) 0.dp else 16.dp, end = 16.dp, top = 10.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        if (glass.isRedCrimson) {
+            Box(
+                modifier = Modifier
+                    .width(3.dp)
+                    .height(26.dp)
+                    .clip(RoundedCornerShape(topEnd = 3.dp, bottomEnd = 3.dp))
+                    .background(if (selected) cs.primary else Color.Transparent),
+            )
+        }
         if (icon != null) {
             SettingsIconTile(
                 icon = icon,
@@ -209,7 +220,7 @@ fun SettingsMenuRow(
                 text = title,
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                color = if (selected) cs.primary else cs.onSurface,
+                color = if (selected && !glass.isRedCrimson) cs.primary else cs.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -217,7 +228,8 @@ fun SettingsMenuRow(
                 Text(
                     text = value,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = if (selected) cs.primary.copy(alpha = 0.88f) else cs.onSurfaceVariant,
+                    fontFamily = if (useMonoValue) FontFamily.Monospace else null,
+                    color = if (selected) cs.primary else cs.onSurfaceVariant,
                     textAlign = TextAlign.End,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,

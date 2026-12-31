@@ -43,6 +43,7 @@ import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.filled.WaterDrop
+import androidx.compose.material.icons.filled.Whatshot
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -61,6 +62,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -87,6 +89,8 @@ import com.rafyvitto.materialboardplus.ui.theme.ExpressiveButton
 import com.rafyvitto.materialboardplus.ui.theme.KeyboardThemePreset
 import com.rafyvitto.materialboardplus.ui.theme.M3ExpressiveMotion
 import com.rafyvitto.materialboardplus.ui.theme.M3ExpressivePolygons
+import com.rafyvitto.materialboardplus.ui.theme.RedCrimsonAccent
+import com.rafyvitto.materialboardplus.ui.theme.RedCrimsonSurfaceMode
 
 enum class WelcomeStep(
     val eyebrow: String,
@@ -321,12 +325,24 @@ fun WelcomeOnboardingScreen(
 private fun WelcomeVisualStyleStep(vm: SettingsViewModel, s: KeyboardSettings) {
     val cs = MaterialTheme.colorScheme
     val heroIcon = when (s.theme.designSystem) {
+        DesignSystem.RED_CRIMSON -> Icons.Filled.Whatshot
         DesignSystem.AURORA -> Icons.Filled.AutoAwesome
         DesignSystem.EXPRESSIVE -> Icons.Filled.Palette
         DesignSystem.FROSTED -> Icons.Filled.AcUnit
         DesignSystem.LIQUID -> Icons.Filled.WaterDrop
     }
     val heroBrush = when (s.theme.designSystem) {
+        DesignSystem.RED_CRIMSON -> {
+            val accent = s.theme.crimsonAccent.primaryColor
+            val highlight = s.theme.crimsonAccent.highlightColor
+            Brush.linearGradient(
+                listOf(
+                    Color(0xFF14070B),
+                    lerp(Color(0xFF280914), accent, 0.52f),
+                    lerp(accent, highlight, 0.35f),
+                ),
+            )
+        }
         DesignSystem.AURORA -> Brush.linearGradient(listOf(Color(0xFF4B287C), Color(0xFF2F3AC0), Color(0xFF106F84)))
         DesignSystem.LIQUID -> Brush.linearGradient(listOf(Color(0xFF1F3878), Color(0xFF17607E), Color(0xFF2A4A8C)))
         DesignSystem.FROSTED -> Brush.linearGradient(listOf(Color(0xFF333952), Color(0xFF243B55), Color(0xFF3D3456)))
@@ -355,22 +371,46 @@ private fun WelcomeVisualStyleStep(vm: SettingsViewModel, s: KeyboardSettings) {
                 onPick = { system -> vm.update { setDesignSystem(system) } },
             )
         }
+        if (s.theme.designSystem.isRedCrimson) {
+            SettingsRowDivider(inset = 16.dp)
+            Box(modifier = Modifier.padding(16.dp)) {
+                SettingsChoicePills(
+                    options = RedCrimsonAccent.entries,
+                    selected = s.theme.crimsonAccent,
+                    label = { it.label },
+                    onPick = { accent -> vm.update { setCrimsonAccent(accent) } },
+                )
+            }
+        }
     }
 
-    SettingsSectionGroup(title = "Theme mode") {
-        Box(modifier = Modifier.padding(16.dp)) {
-            SettingsSegmentedTrack(
-                options = DarkThemeOption.entries,
-                selected = s.theme.darkTheme,
-                label = {
-                    when (it) {
-                        DarkThemeOption.SYSTEM -> "System"
-                        DarkThemeOption.DARK -> "Dark"
-                        DarkThemeOption.LIGHT -> "Light"
-                    }
-                },
-                onPick = { mode -> vm.update { setDarkTheme(mode) } },
-            )
+    if (s.theme.designSystem.isRedCrimson) {
+        SettingsSectionGroup(title = "Surface mode") {
+            Box(modifier = Modifier.padding(16.dp)) {
+                SettingsSegmentedTrack(
+                    options = RedCrimsonSurfaceMode.entries,
+                    selected = s.theme.crimsonSurface,
+                    label = { it.label },
+                    onPick = { mode -> vm.update { setCrimsonSurface(mode) } },
+                )
+            }
+        }
+    } else {
+        SettingsSectionGroup(title = "Theme mode") {
+            Box(modifier = Modifier.padding(16.dp)) {
+                SettingsSegmentedTrack(
+                    options = DarkThemeOption.entries,
+                    selected = s.theme.darkTheme,
+                    label = {
+                        when (it) {
+                            DarkThemeOption.SYSTEM -> "System"
+                            DarkThemeOption.DARK -> "Dark"
+                            DarkThemeOption.LIGHT -> "Light"
+                        }
+                    },
+                    onPick = { mode -> vm.update { setDarkTheme(mode) } },
+                )
+            }
         }
     }
 

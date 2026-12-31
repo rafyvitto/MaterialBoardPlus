@@ -31,6 +31,9 @@ import com.rafyvitto.materialboardplus.ui.theme.GlassSpec
 import com.rafyvitto.materialboardplus.ui.theme.HueBlurBackground
 import com.rafyvitto.materialboardplus.ui.theme.LocalGlass
 import com.rafyvitto.materialboardplus.ui.theme.LocalLiquidLightState
+import com.rafyvitto.materialboardplus.ui.theme.RedCrimsonColors
+import com.rafyvitto.materialboardplus.ui.theme.RedCrimsonMath
+import com.rafyvitto.materialboardplus.ui.theme.RedCrimsonSurfaceMode
 import com.rafyvitto.materialboardplus.ui.theme.rememberLiquidLightDirection
 import com.rafyvitto.materialboardplus.ui.theme.resolveSpec
 import androidx.compose.ui.Alignment
@@ -60,12 +63,16 @@ fun KeyboardRoot(controller: KeyboardController, systemPadding: PaddingValues = 
         dark = isDark,
         auroraRimGlow = theme.auroraRimGlow,
         scallopedBadges = theme.scallopedBadges,
+        crimsonAccent = theme.crimsonAccent,
+        crimsonRimGlow = theme.crimsonRimGlow,
+        crimsonOledBlack = theme.crimsonSurface == RedCrimsonSurfaceMode.OLED_BLACK,
     )
     // Tilt-driven light for the Liquid Glass rims. The sensor only runs while the keyboard is shown
     // (the IME lifecycle is RESUMED) and drops to a low-power rate once the phone is still.
     val light = rememberLiquidLightDirection(enabled = presetSpec == null && mode == DesignSystem.LIQUID)
     val presetOrbs = presetSpec?.backdropOrbs
     val auroraBackdrop = presetSpec == null && glass.isAurora && theme.hueBackdrop
+    val crimsonBackdrop = presetSpec == null && glass.isRedCrimson && !glass.crimsonOledBlack && theme.hueBackdrop
     CompositionLocalProvider(LocalGlass provides glass, LocalLiquidLightState provides light) {
         Box(Modifier.fillMaxWidth()) {
             if (presetOrbs != null) {
@@ -102,8 +109,25 @@ fun KeyboardRoot(controller: KeyboardController, systemPadding: PaddingValues = 
                     animated = false,
                     modifier = Modifier.matchParentSize(),
                 )
+            } else if (crimsonBackdrop) {
+                // Red Crimson: deep obsidian canvas with subtle electric crimson glow.
+                HueBlurBackground(
+                    base = if (glass.dark) RedCrimsonColors.ObsidianBg else RedCrimsonColors.LightSurface,
+                    colors = listOf(
+                        glass.crimsonAccent.primaryColor,
+                        glass.crimsonAccent.highlightColor,
+                        glass.crimsonAccent.primaryColor.copy(alpha = 0.6f),
+                    ),
+                    intensity = RedCrimsonMath.backdropGlowAlpha(
+                        glow = glass.crimsonRimGlow,
+                        dark = glass.dark,
+                        oledBlack = glass.crimsonOledBlack,
+                    ),
+                    animated = false,
+                    modifier = Modifier.matchParentSize(),
+                )
             }
-            val transparentBg = presetOrbs != null || (presetSpec == null && (glass.active || auroraBackdrop))
+            val transparentBg = presetOrbs != null || (presetSpec == null && (glass.active || auroraBackdrop || crimsonBackdrop))
             KeyboardContent(controller, systemPadding, transparentBackground = transparentBg)
         }
     }

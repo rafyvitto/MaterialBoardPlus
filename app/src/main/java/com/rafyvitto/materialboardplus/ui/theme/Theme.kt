@@ -34,6 +34,12 @@ data class ThemeOptions(
     val auroraRimGlow: Float = AuroraMath.DEFAULT_RIM_GLOW,
     /** Use scalloped M3 Expressive Cookie medallions for settings/hero badges. */
     val scallopedBadges: Boolean = true,
+    /** Red Crimson electric accent preset (defaults to Crimson #FF003F). */
+    val crimsonAccent: RedCrimsonAccent = RedCrimsonAccent.CRIMSON,
+    /** Red Crimson surface contrast mode (Obsidian, OLED Black, or System). */
+    val crimsonSurface: RedCrimsonSurfaceMode = RedCrimsonSurfaceMode.OBSIDIAN,
+    /** Red Crimson rim glow intensity (0..1.2). */
+    val crimsonRimGlow: Float = RedCrimsonMath.DEFAULT_RIM_GLOW,
     /** Keyboard visual preset ported from Expressive-Keyboard (DEFAULT follows DesignSystem). */
     val keyboardTheme: KeyboardThemePreset = KeyboardThemePreset.DEFAULT,
 )
@@ -45,10 +51,16 @@ val LocalHueBackground = staticCompositionLocalOf { true }
 val PlainDarkBackground = Color(0xFF1F1F22)
 
 @Composable
-fun ThemeOptions.resolveDark(): Boolean = when (darkTheme) {
-    DarkThemeOption.SYSTEM -> isSystemInDarkTheme()
-    DarkThemeOption.DARK -> true
-    DarkThemeOption.LIGHT -> false
+fun ThemeOptions.resolveDark(): Boolean {
+    val systemDark = isSystemInDarkTheme()
+    if (designSystem == DesignSystem.RED_CRIMSON) {
+        return RedCrimsonMath.resolveDark(crimsonSurface, darkTheme, systemDark)
+    }
+    return when (darkTheme) {
+        DarkThemeOption.SYSTEM -> systemDark
+        DarkThemeOption.DARK -> true
+        DarkThemeOption.LIGHT -> false
+    }
 }
 
 /**
@@ -85,6 +97,9 @@ fun MaterialBoardTheme(
         hazeState = LocalGlass.current.hazeState,
         auroraRimGlow = options.auroraRimGlow,
         scallopedBadges = options.scallopedBadges,
+        crimsonAccent = options.crimsonAccent,
+        crimsonRimGlow = options.crimsonRimGlow,
+        crimsonOledBlack = options.crimsonSurface == RedCrimsonSurfaceMode.OLED_BLACK,
     )
     val light = rememberLiquidLightDirection(enabled = mode == DesignSystem.LIQUID)
     CompositionLocalProvider(
@@ -108,6 +123,13 @@ fun MaterialBoardTheme(
  * [DesignSystem.AURORA].
  */
 fun buildBoardColorScheme(context: Context, options: ThemeOptions, useDark: Boolean): ColorScheme {
+    if (options.designSystem == DesignSystem.RED_CRIMSON) {
+        return buildRedCrimsonColorScheme(
+            accent = options.crimsonAccent,
+            surfaceMode = options.crimsonSurface,
+            useDark = useDark,
+        )
+    }
     if (options.designSystem == DesignSystem.AURORA) {
         return buildAuroraColorScheme(useDark)
     }

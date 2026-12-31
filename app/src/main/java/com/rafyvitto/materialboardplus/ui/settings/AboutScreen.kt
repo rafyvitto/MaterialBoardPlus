@@ -552,7 +552,7 @@ private val CREDITS = listOf(
     ),
     Credit(
         "LauncherMaterialPlus (rafyvitto)",
-        "Seed color generator, motion curves, glass engine foundations & in-app GitHub updater",
+        "Foldate Settings kit, Red Crimson design system, welcome showcase, glass foundations & in-app GitHub updater",
         "rafyvitto/LauncherMaterialPlus",
         "https://github.com/rafyvitto/LauncherMaterialPlus",
     ),

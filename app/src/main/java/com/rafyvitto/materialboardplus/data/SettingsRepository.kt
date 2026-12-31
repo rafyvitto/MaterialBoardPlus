@@ -15,6 +15,9 @@ import com.rafyvitto.materialboardplus.ui.theme.DarkThemeOption
 import com.rafyvitto.materialboardplus.ui.theme.DesignSystem
 import com.rafyvitto.materialboardplus.ui.theme.KeyStyleOption
 import com.rafyvitto.materialboardplus.ui.theme.KeyboardThemePreset
+import com.rafyvitto.materialboardplus.ui.theme.RedCrimsonAccent
+import com.rafyvitto.materialboardplus.ui.theme.RedCrimsonMath
+import com.rafyvitto.materialboardplus.ui.theme.RedCrimsonSurfaceMode
 import com.rafyvitto.materialboardplus.ui.theme.ThemeOptions
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -94,6 +97,9 @@ class SettingsRepository(private val context: Context) {
         val hueBackdrop = booleanPreferencesKey("hue_backdrop")
         val auroraRimGlow = floatPreferencesKey("aurora_rim_glow")
         val scallopedBadges = booleanPreferencesKey("scalloped_badges")
+        val crimsonAccent = stringPreferencesKey("crimson_accent")
+        val crimsonSurface = stringPreferencesKey("crimson_surface")
+        val crimsonRimGlow = floatPreferencesKey("crimson_rim_glow")
         val keyboardTheme = stringPreferencesKey("keyboard_theme")
         val languages = stringPreferencesKey("languages")
         val multilingual = booleanPreferencesKey("multilingual")
@@ -140,6 +146,9 @@ class SettingsRepository(private val context: Context) {
                 hueBackdrop = this[Keys.hueBackdrop] ?: d.theme.hueBackdrop,
                 auroraRimGlow = this[Keys.auroraRimGlow] ?: d.theme.auroraRimGlow,
                 scallopedBadges = this[Keys.scallopedBadges] ?: d.theme.scallopedBadges,
+                crimsonAccent = RedCrimsonAccent.fromKey(this[Keys.crimsonAccent]),
+                crimsonSurface = RedCrimsonSurfaceMode.fromKey(this[Keys.crimsonSurface]),
+                crimsonRimGlow = RedCrimsonMath.clampRimGlow(this[Keys.crimsonRimGlow] ?: d.theme.crimsonRimGlow),
                 keyboardTheme = KeyboardThemePreset.fromKey(this[Keys.keyboardTheme]),
             ),
             languages = this[Keys.languages]?.split(',')?.filter { it.isNotBlank() }?.takeIf { it.isNotEmpty() } ?: d.languages,
@@ -182,6 +191,9 @@ class SettingsRepository(private val context: Context) {
     suspend fun setHueBackdrop(v: Boolean) = set { it[Keys.hueBackdrop] = v }
     suspend fun setAuroraRimGlow(v: Float) = set { it[Keys.auroraRimGlow] = v.coerceIn(0f, 1f) }
     suspend fun setScallopedBadges(v: Boolean) = set { it[Keys.scallopedBadges] = v }
+    suspend fun setCrimsonAccent(v: RedCrimsonAccent) = set { it[Keys.crimsonAccent] = v.key }
+    suspend fun setCrimsonSurface(v: RedCrimsonSurfaceMode) = set { it[Keys.crimsonSurface] = v.key }
+    suspend fun setCrimsonRimGlow(v: Float) = set { it[Keys.crimsonRimGlow] = RedCrimsonMath.clampRimGlow(v) }
     suspend fun setKeyboardTheme(v: KeyboardThemePreset) = set { it[Keys.keyboardTheme] = v.key }
     suspend fun setLanguages(v: List<String>) = set { it[Keys.languages] = v.distinct().joinToString(",") }
     suspend fun setMultilingual(v: Boolean) = set { it[Keys.multilingual] = v }

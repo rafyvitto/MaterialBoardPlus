@@ -123,6 +123,7 @@ fun keyColors(
         borderless -> Color.Transparent
         glass.active -> glass.tint(cs.secondaryContainer)
         glass.isAurora -> cs.secondaryContainer
+        glass.isRedCrimson -> cs.surfaceContainer
         dark -> lerp(cs.surfaceContainerHigh, cs.secondaryContainer, 0.35f)
         else -> lerp(cs.surfaceContainerHighest, cs.secondaryContainer, 0.25f)
     }
@@ -131,7 +132,11 @@ fun keyColors(
         else -> cs.onSurface
     }
     return KeyColors(
-        background = if (glass.active) Color.Transparent else cs.surfaceContainer,
+        background = when {
+            glass.active -> Color.Transparent
+            glass.isRedCrimson -> cs.surface
+            else -> cs.surfaceContainer
+        },
         key = letter,
         onKey = cs.onSurface,
         function = function,
@@ -268,7 +273,7 @@ private fun KeyView(
     val shadowDp = when {
         pressed || style == KeyStyleOption.BORDERLESS || base.alpha < 0.99f -> 0f
         presetSpec != null -> presetSpec.shadowDp
-        !glass.active && !glass.isAurora -> 1f
+        !glass.active && !glass.isAurora && !glass.isRedCrimson -> 1f
         else -> 0f
     }
     val presetBorder = if (presetSpec?.borderColor != null && presetSpec.borderWidthDp > 0f && style != KeyStyleOption.BORDERLESS) {

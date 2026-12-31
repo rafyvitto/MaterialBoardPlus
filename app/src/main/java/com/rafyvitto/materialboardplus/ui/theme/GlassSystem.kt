@@ -42,6 +42,7 @@ import kotlin.math.min
  * blur the app behind it, so keyboard keys sit on a soft hue backdrop drawn inside the keyboard.
  */
 enum class DesignSystem(val key: String, val label: String, val description: String) {
+    RED_CRIMSON("red_crimson", "Red Crimson", "Obsidian OLED surfaces, crisp crimson glass rims & bold accents"),
     AURORA("aurora", "Aurora Expressive", "Velvet plum surfaces, scalloped badges & orchid-cyan rims"),
     EXPRESSIVE("expressive", "Material 3 Expressive", "Solid tonal surfaces"),
     FROSTED("frosted", "Material 3 Frosted", "Milky frosted acrylic over a soft colour backdrop"),
@@ -50,8 +51,9 @@ enum class DesignSystem(val key: String, val label: String, val description: Str
 
     val isGlass: Boolean get() = this == FROSTED || this == LIQUID
     val isAurora: Boolean get() = this == AURORA
+    val isRedCrimson: Boolean get() = this == RED_CRIMSON
     /** Whether floating pill chrome should be used (mirrors PhoneMaterial+). */
-    val usesFloatingChrome: Boolean get() = isGlass || isAurora
+    val usesFloatingChrome: Boolean get() = isGlass || isAurora || isRedCrimson
 
     companion object {
         fun fromKey(key: String?): DesignSystem = entries.firstOrNull { it.key == key } ?: EXPRESSIVE
@@ -73,9 +75,13 @@ data class GlassSpec(
     val hazeState: HazeState? = null,
     val auroraRimGlow: Float = AuroraMath.DEFAULT_RIM_GLOW,
     val scallopedBadges: Boolean = true,
+    val crimsonAccent: RedCrimsonAccent = RedCrimsonAccent.CRIMSON,
+    val crimsonRimGlow: Float = RedCrimsonMath.DEFAULT_RIM_GLOW,
+    val crimsonOledBlack: Boolean = false,
 ) {
     val active: Boolean get() = mode.isGlass
     val isAurora: Boolean get() = mode.isAurora
+    val isRedCrimson: Boolean get() = mode.isRedCrimson
     val usesFloatingChrome: Boolean get() = mode.usesFloatingChrome
 
     /**
@@ -110,14 +116,14 @@ object GlassMath {
         } else {
             floatArrayOf(0.20f, 0.30f, 0.34f, 0.40f, 0.48f, 0.26f)
         }
-        DesignSystem.EXPRESSIVE, DesignSystem.AURORA -> floatArrayOf(1f, 1f, 1f, 1f, 1f, 1f)
+        DesignSystem.EXPRESSIVE, DesignSystem.AURORA, DesignSystem.RED_CRIMSON -> floatArrayOf(1f, 1f, 1f, 1f, 1f, 1f)
     }
 
     /** Opacity of accent keys / containers on glass ([GlassSpec.tint]). */
     fun accentAlpha(mode: DesignSystem, strong: Boolean): Float = when (mode) {
         DesignSystem.FROSTED -> if (strong) 0.88f else 0.62f
         DesignSystem.LIQUID -> if (strong) 0.80f else 0.46f
-        DesignSystem.EXPRESSIVE, DesignSystem.AURORA -> 1f
+        DesignSystem.EXPRESSIVE, DesignSystem.AURORA, DesignSystem.RED_CRIMSON -> 1f
     }
 
     /**
@@ -130,7 +136,7 @@ object GlassMath {
     fun chromeFallbackAlpha(mode: DesignSystem, dark: Boolean): Float = when (mode) {
         DesignSystem.FROSTED -> if (dark) 0.72f else 0.78f
         DesignSystem.LIQUID -> if (dark) 0.42f else 0.50f
-        DesignSystem.EXPRESSIVE, DesignSystem.AURORA -> 1f
+        DesignSystem.EXPRESSIVE, DesignSystem.AURORA, DesignSystem.RED_CRIMSON -> 1f
     }
 
     /**
@@ -140,7 +146,7 @@ object GlassMath {
     fun keyAlpha(mode: DesignSystem, dark: Boolean): Float = when (mode) {
         DesignSystem.FROSTED -> if (dark) 0.50f else 0.62f
         DesignSystem.LIQUID -> if (dark) 0.18f else 0.30f
-        DesignSystem.EXPRESSIVE, DesignSystem.AURORA -> 1f
+        DesignSystem.EXPRESSIVE, DesignSystem.AURORA, DesignSystem.RED_CRIMSON -> 1f
     }
 
     /** Opacity of the backdrop's colour blobs (stronger on Liquid Glass, where keys are clearer). */
@@ -184,6 +190,12 @@ fun ColorScheme.withGlass(mode: DesignSystem, dark: Boolean): ColorScheme {
  */
 fun glassBorder(glass: GlassSpec, emphasized: Boolean = false): BorderStroke? = when (glass.mode) {
     DesignSystem.EXPRESSIVE -> null
+    DesignSystem.RED_CRIMSON -> redCrimsonRimBorder(
+        accent = glass.crimsonAccent,
+        glow = glass.crimsonRimGlow,
+        dark = glass.dark,
+        emphasized = emphasized,
+    )
     DesignSystem.AURORA -> auroraRimBorder(glass.auroraRimGlow, glass.dark, emphasized = emphasized)
     DesignSystem.FROSTED -> BorderStroke(1.dp, Color.White.copy(alpha = if (glass.dark) 0.14f else 0.70f))
     DesignSystem.LIQUID -> BorderStroke(
@@ -204,6 +216,22 @@ fun glassBorder(glass: GlassSpec, emphasized: Boolean = false): BorderStroke? = 
  */
 fun Modifier.glassSheen(glass: GlassSpec): Modifier = when (glass.mode) {
     DesignSystem.EXPRESSIVE -> this
+    DesignSystem.RED_CRIMSON -> drawBehind {
+        val g = RedCrimsonMath.clampRimGlow(glass.crimsonRimGlow)
+        if (g > 0.01f) {
+            val edge = Color.White.copy(alpha = (if (glass.dark) 0.045f else 0.14f) * (g / 1.2f))
+            val crimson = glass.crimsonAccent.primaryColor.copy(alpha = (if (glass.dark) 0.07f else 0.04f) * (g / 1.2f))
+            drawRect(
+                Brush.linearGradient(
+                    0f to edge,
+                    0.45f to Color.Transparent,
+                    1f to crimson,
+                    start = Offset.Zero,
+                    end = Offset(size.width, size.height),
+                ),
+            )
+        }
+    }
     DesignSystem.AURORA -> drawBehind {
         val g = AuroraMath.clampRimGlow(glass.auroraRimGlow)
         if (g > 0.01f) {
@@ -265,6 +293,18 @@ fun Modifier.glassKeySurface(
     if (color.alpha < 0.01f) return filled
     return when (glass.mode) {
         DesignSystem.EXPRESSIVE -> filled
+        DesignSystem.RED_CRIMSON -> {
+            val rim = redCrimsonRimBorder(
+                accent = glass.crimsonAccent,
+                glow = glass.crimsonRimGlow,
+                dark = glass.dark,
+                emphasized = emphasized,
+            )
+            filled
+                .clip(shape)
+                .glassSheen(glass)
+                .then(if (rim != null) Modifier.border(rim, shape) else Modifier)
+        }
         DesignSystem.AURORA -> {
             val rim = auroraRimBorder(glass.auroraRimGlow, glass.dark, emphasized = emphasized)
             filled
@@ -377,6 +417,18 @@ fun Modifier.glassSurface(
     val clipped = this.clip(shape)
     return when (glass.mode) {
         DesignSystem.EXPRESSIVE -> clipped.background(color)
+        DesignSystem.RED_CRIMSON -> {
+            val rim = redCrimsonRimBorder(
+                accent = glass.crimsonAccent,
+                glow = glass.crimsonRimGlow,
+                dark = glass.dark,
+                emphasized = accent,
+            )
+            clipped
+                .background(color)
+                .glassSheen(glass)
+                .then(if (rim != null) Modifier.border(rim, shape) else Modifier)
+        }
         DesignSystem.AURORA -> {
             val rim = auroraRimBorder(glass.auroraRimGlow, glass.dark, emphasized = accent)
             clipped

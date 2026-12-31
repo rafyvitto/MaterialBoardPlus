@@ -89,6 +89,7 @@ import com.rafyvitto.materialboardplus.ui.settings.rememberReducedMotion
 import com.rafyvitto.materialboardplus.ui.theme.AuroraColors
 import com.rafyvitto.materialboardplus.ui.theme.ExpressiveHeroBadge
 import com.rafyvitto.materialboardplus.ui.theme.M3ExpressivePolygons
+import com.rafyvitto.materialboardplus.ui.theme.RedCrimsonColors
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.PI
@@ -126,11 +127,11 @@ object WelcomeFeatureShowcaseCatalog {
             id = WelcomeShowcaseFeatureId.DESIGN_SYSTEMS,
             chipLabel = "Design Systems",
             eyebrow = "LIVE STYLE ENGINE",
-            title = "Aurora, Frosted & Liquid Glass",
-            description = "Switch instantly between Aurora Expressive orchid-cyan rims, milky Material 3 Frosted acrylic, and refractive Liquid Glass.",
+            title = "Red Crimson, Aurora & Glass",
+            description = "Switch instantly between Obsidian Red Crimson rims, Aurora Expressive orchid-cyan, milky M3 Frosted acrylic, and refractive Liquid Glass.",
             badgeIcon = Icons.Filled.BlurOn,
             badgeShape = M3ExpressivePolygons.Cookie12Sided,
-            highlights = listOf("Aurora Rims", "M3 Frosted", "Tilt Liquid Glass"),
+            highlights = listOf("Red Crimson OLED", "Aurora Rims", "Frosted & Liquid Glass"),
         ),
         WelcomeShowcaseFeature(
             id = WelcomeShowcaseFeatureId.THEME_PRESETS,
@@ -674,19 +675,21 @@ private fun DrawScope.drawMiniKeyboard(
     }
 }
 
-/** Scene 1: Smooth cross-morph between Aurora Expressive, M3 Frosted, and Liquid Glass. */
+/** Scene 1: Smooth cross-morph between Red Crimson, Aurora Expressive, M3 Frosted, and Liquid Glass. */
 @Composable
 private fun DesignSystemsStage(masterPhase: Float) {
-    val seg = (masterPhase * 3f).toInt().coerceIn(0, 2)
-    val local = smoothStep((masterPhase * 3f) - seg)
+    val seg = (masterPhase * 4f).toInt().coerceIn(0, 3)
+    val local = smoothStep((masterPhase * 4f) - seg)
     val label = when (seg) {
-        0 -> "AURORA EXPRESSIVE"
-        1 -> "M3 FROSTED ACRYLIC"
+        0 -> "RED CRIMSON OLED"
+        1 -> "AURORA EXPRESSIVE"
+        2 -> "M3 FROSTED ACRYLIC"
         else -> "LIQUID GLASS"
     }
     val badgeAccent = when (seg) {
-        0 -> AuroraColors.Cyan
-        1 -> Color(0xFFB8C7FF)
+        0 -> RedCrimsonColors.Crimson
+        1 -> AuroraColors.Cyan
+        2 -> Color(0xFFB8C7FF)
         else -> Color(0xFF6DD5FA)
     }
 
@@ -697,25 +700,27 @@ private fun DesignSystemsStage(masterPhase: Float) {
 
             // Ambient backdrop orbs shifting with active design system
             val orb1 = when (seg) {
-                0 -> lerp(AuroraColors.Orchid, Color(0xFF6478B8), local * 0.4f)
-                1 -> lerp(Color(0xFF6478B8), Color(0xFF2FA4FF), local * 0.4f)
-                else -> lerp(Color(0xFF2FA4FF), AuroraColors.Orchid, local * 0.4f)
+                0 -> lerp(RedCrimsonColors.Crimson, AuroraColors.Orchid, local * 0.3f)
+                1 -> lerp(AuroraColors.Orchid, Color(0xFF6478B8), local * 0.4f)
+                2 -> lerp(Color(0xFF6478B8), Color(0xFF2FA4FF), local * 0.4f)
+                else -> lerp(Color(0xFF2FA4FF), RedCrimsonColors.Crimson, local * 0.4f)
             }
             val orb2 = when (seg) {
-                0 -> AuroraColors.Cyan
-                1 -> Color(0xFFA5B4FC)
+                0 -> RedCrimsonColors.HotRose
+                1 -> AuroraColors.Cyan
+                2 -> Color(0xFFA5B4FC)
                 else -> Color(0xFF38BDF8)
             }
             drawCircle(
                 brush = Brush.radialGradient(
-                    listOf(orb1.copy(alpha = 0.44f), Color.Transparent),
+                    listOf(orb1.copy(alpha = 0.42f), Color.Transparent),
                     center = Offset(w * (0.28f + 0.14f * sin(masterPhase * 2f * PI.toFloat())), h * 0.44f),
                     radius = h * 0.72f,
                 ),
             )
             drawCircle(
                 brush = Brush.radialGradient(
-                    listOf(orb2.copy(alpha = 0.36f), Color.Transparent),
+                    listOf(orb2.copy(alpha = 0.34f), Color.Transparent),
                     center = Offset(w * (0.74f - 0.10f * sin(masterPhase * 2f * PI.toFloat())), h * 0.68f),
                     radius = h * 0.68f,
                 ),
@@ -727,6 +732,16 @@ private fun DesignSystemsStage(masterPhase: Float) {
 
             val (bg, key, fn, act, rim, keyBorder) = when (seg) {
                 0 -> Tuple6(
+                    RedCrimsonColors.ObsidianBg,
+                    RedCrimsonColors.CardHigh,
+                    RedCrimsonColors.CardElevated,
+                    RedCrimsonColors.Crimson,
+                    Brush.linearGradient(
+                        listOf(Color.White.copy(alpha = 0.24f), RedCrimsonColors.Crimson, Color.White.copy(alpha = 0.24f)),
+                    ),
+                    RedCrimsonColors.Crimson.copy(alpha = 0.34f),
+                )
+                1 -> Tuple6(
                     Color(0xFF1A1128),
                     Color(0xFF2C1D42),
                     Color(0xFF241738),
@@ -734,7 +749,7 @@ private fun DesignSystemsStage(masterPhase: Float) {
                     Brush.linearGradient(listOf(AuroraColors.Orchid, AuroraColors.Cyan)),
                     AuroraColors.Orchid.copy(alpha = 0.25f),
                 )
-                1 -> Tuple6(
+                2 -> Tuple6(
                     Color.White.copy(alpha = 0.18f),
                     Color.White.copy(alpha = 0.22f),
                     Color.White.copy(alpha = 0.14f),

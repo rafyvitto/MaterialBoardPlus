@@ -53,6 +53,8 @@ import com.rafyvitto.materialboardplus.ui.theme.LocalGlass
 import com.rafyvitto.materialboardplus.ui.theme.LocalHueBackground
 import com.rafyvitto.materialboardplus.ui.theme.MaterialBoardTheme
 import com.rafyvitto.materialboardplus.ui.theme.PlainDarkBackground
+import com.rafyvitto.materialboardplus.ui.theme.RedCrimsonColors
+import com.rafyvitto.materialboardplus.ui.theme.RedCrimsonMath
 import com.rafyvitto.materialboardplus.ui.welcome.WelcomeOnboardingScreen
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
@@ -79,7 +81,11 @@ class MainActivity : ComponentActivity() {
                 val glass = LocalGlass.current
                 val appHaze = rememberHazeState()
                 val auroraBackdrop = glass.isAurora && LocalHueBackground.current
+                val crimsonBackdrop = glass.isRedCrimson && !glass.crimsonOledBlack && LocalHueBackground.current
                 val rootBase = when {
+                    glass.isRedCrimson && glass.dark && glass.crimsonOledBlack -> androidx.compose.ui.graphics.Color.Black
+                    glass.isRedCrimson && glass.dark -> RedCrimsonColors.ObsidianBg
+                    glass.isRedCrimson -> RedCrimsonColors.LightSurface
                     glass.isAurora && glass.dark -> AuroraColors.Surface
                     glass.isAurora -> AuroraColors.LightSurface
                     glass.active -> (glass.opaqueScheme ?: MaterialTheme.colorScheme).surface
@@ -114,6 +120,21 @@ class MainActivity : ComponentActivity() {
                                 listOf(AuroraColors.LightOrchid, AuroraColors.LightCyan, AuroraColors.LightIris)
                             },
                             intensity = AuroraMath.backdropGlowAlpha(glass.auroraRimGlow, glass.dark),
+                            animated = false,
+                        )
+                    } else if (crimsonBackdrop) {
+                        HueBlurBackground(
+                            base = if (glass.dark) RedCrimsonColors.ObsidianBg else RedCrimsonColors.LightSurface,
+                            colors = listOf(
+                                glass.crimsonAccent.primaryColor,
+                                glass.crimsonAccent.highlightColor,
+                                glass.crimsonAccent.primaryColor.copy(alpha = 0.65f),
+                            ),
+                            intensity = RedCrimsonMath.backdropGlowAlpha(
+                                glow = glass.crimsonRimGlow,
+                                dark = glass.dark,
+                                oledBlack = glass.crimsonOledBlack,
+                            ),
                             animated = false,
                         )
                     }

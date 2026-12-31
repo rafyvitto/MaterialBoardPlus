@@ -155,7 +155,7 @@ fun ExpressiveButton(
             variant == ExpressiveButtonVariant.OUTLINED ->
                 BorderStroke(1.dp, if (enabled) cs.outline else cs.onSurface.copy(alpha = 0.12f))
             realGlass -> null // the glass bevel / lens rim draws the edge
-            glass.isAurora -> glassBorder(glass, emphasized = variant == ExpressiveButtonVariant.FILLED)
+            glass.isAurora || glass.isRedCrimson -> glassBorder(glass, emphasized = variant == ExpressiveButtonVariant.FILLED)
             else -> glassBorder(glass)
         },
         modifier = modifier
@@ -272,8 +272,8 @@ fun <T> ExpressiveConnectedButtonGroup(
                 when {
                     glass.active && checked -> glass.tint(MaterialTheme.colorScheme.primaryContainer)
                     glass.active -> Color.Transparent
-                    glass.isAurora && checked -> MaterialTheme.colorScheme.primaryContainer
-                    glass.isAurora -> MaterialTheme.colorScheme.surfaceContainerLow
+                    (glass.isAurora || glass.isRedCrimson) && checked -> MaterialTheme.colorScheme.primaryContainer
+                    glass.isAurora || glass.isRedCrimson -> MaterialTheme.colorScheme.surfaceContainerLow
                     checked -> MaterialTheme.colorScheme.primary
                     else -> MaterialTheme.colorScheme.surfaceContainerHigh
                 },
@@ -284,8 +284,8 @@ fun <T> ExpressiveConnectedButtonGroup(
                 when {
                     glass.active && checked -> MaterialTheme.colorScheme.onPrimaryContainer
                     glass.active -> MaterialTheme.colorScheme.onSurface
-                    glass.isAurora && checked -> MaterialTheme.colorScheme.onPrimaryContainer
-                    glass.isAurora -> MaterialTheme.colorScheme.onSurfaceVariant
+                    (glass.isAurora || glass.isRedCrimson) && checked -> MaterialTheme.colorScheme.onPrimaryContainer
+                    glass.isAurora || glass.isRedCrimson -> MaterialTheme.colorScheme.onSurfaceVariant
                     checked -> MaterialTheme.colorScheme.onPrimary
                     else -> MaterialTheme.colorScheme.onSurfaceVariant
                 },
@@ -298,7 +298,7 @@ fun <T> ExpressiveConnectedButtonGroup(
                 topEnd = endCorner,
                 bottomEnd = endCorner,
             )
-            val auroraSegBorder = if (glass.isAurora) glassBorder(glass, emphasized = checked) else null
+            val accentSegBorder = if (glass.isAurora || glass.isRedCrimson) glassBorder(glass, emphasized = checked) else null
             Box(
                 modifier = Modifier
                     .weight(animatedWeight.coerceAtLeast(0.5f))
@@ -311,7 +311,7 @@ fun <T> ExpressiveConnectedButtonGroup(
                         },
                     )
                     .background(bg)
-                    .then(if (auroraSegBorder != null) Modifier.border(auroraSegBorder, shape) else Modifier)
+                    .then(if (accentSegBorder != null) Modifier.border(accentSegBorder, shape) else Modifier)
                     .semantics { selected = checked }
                     .pointerInput(item.value, index) {
                         detectTapGestures(
@@ -371,11 +371,14 @@ fun ExpressiveSwitch(
     val cs = MaterialTheme.colorScheme
     val glass = LocalGlass.current
     val auroraChecked = glass.isAurora && checked
+    val crimsonChecked = glass.isRedCrimson && checked
+    val gradientChecked = auroraChecked || crimsonChecked
     val trackColor by animateColorAsState(if (checked) cs.primary else cs.surfaceContainerHighest, M3ExpressiveMotion.fastEffects(), label = "track")
     val borderColor by animateColorAsState(if (checked) Color.Transparent else cs.outline, M3ExpressiveMotion.fastEffects(), label = "border")
     val thumbColor by animateColorAsState(
         when {
             auroraChecked -> if (glass.dark) AuroraColors.Surface else Color.White
+            crimsonChecked -> Color.White
             checked -> cs.onPrimary
             else -> cs.outline
         },
@@ -385,6 +388,7 @@ fun ExpressiveSwitch(
     val iconColor by animateColorAsState(
         when {
             auroraChecked -> if (glass.dark) AuroraColors.Cyan else AuroraColors.LightOrchid
+            crimsonChecked -> glass.crimsonAccent.primaryColor
             checked -> cs.primary
             else -> cs.surfaceContainerHighest
         },
@@ -422,15 +426,15 @@ fun ExpressiveSwitch(
     ) {
         Surface(
             shape = CircleShape,
-            color = if (auroraChecked) Color.Transparent else trackColor,
+            color = if (gradientChecked) Color.Transparent else trackColor,
             border = if (checked) null else BorderStroke(2.dp, borderColor),
             modifier = Modifier
                 .size(width = trackWidth, height = 32.dp)
                 .then(
-                    if (auroraChecked) {
-                        Modifier.clip(CircleShape).background(auroraAccentBrush(dark = glass.dark))
-                    } else {
-                        Modifier
+                    when {
+                        auroraChecked -> Modifier.clip(CircleShape).background(auroraAccentBrush(dark = glass.dark))
+                        crimsonChecked -> Modifier.clip(CircleShape).background(redCrimsonAccentBrush(accent = glass.crimsonAccent))
+                        else -> Modifier
                     },
                 ),
         ) {

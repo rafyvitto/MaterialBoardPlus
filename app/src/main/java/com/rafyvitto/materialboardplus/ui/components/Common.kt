@@ -51,7 +51,9 @@ fun PageScaffold(
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val glass = LocalGlass.current
-    val transparentBackdrop = glass.active || (glass.isAurora && LocalHueBackground.current)
+    val transparentBackdrop = glass.active ||
+        (glass.isAurora && LocalHueBackground.current) ||
+        (glass.isRedCrimson && !glass.crimsonOledBlack && LocalHueBackground.current)
     Scaffold(
         modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         containerColor = if (transparentBackdrop) Color.Transparent else MaterialTheme.colorScheme.surface,
@@ -103,7 +105,7 @@ fun SettingIcon(icon: ImageVector, highlighted: Boolean = false) {
         highlighted -> MaterialTheme.colorScheme.onPrimary
         else -> MaterialTheme.colorScheme.onPrimaryContainer
     }
-    val rim = if (glass.isAurora && highlighted) glassBorder(glass, emphasized = true) else null
+    val rim = if ((glass.isAurora || glass.isRedCrimson) && highlighted) glassBorder(glass, emphasized = true) else null
     Box(
         modifier = Modifier
             .size(40.dp)
