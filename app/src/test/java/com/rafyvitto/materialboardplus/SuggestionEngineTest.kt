@@ -3,6 +3,7 @@ package com.rafyvitto.materialboardplus
 import com.rafyvitto.materialboardplus.engine.CandidateKind
 import com.rafyvitto.materialboardplus.engine.EditDistance
 import com.rafyvitto.materialboardplus.engine.KeyProximity
+import com.rafyvitto.materialboardplus.engine.NgramModel
 import com.rafyvitto.materialboardplus.engine.SuggestionEngine
 import com.rafyvitto.materialboardplus.engine.TextFolding
 import com.rafyvitto.materialboardplus.engine.UserHistory
@@ -23,20 +24,27 @@ class SuggestionEngineTest {
     companion object {
         private lateinit var en: WordList
         private lateinit var es: WordList
+        private lateinit var enNgrams: NgramModel
+        private lateinit var esNgrams: NgramModel
 
         private fun dict(code: String): File =
             listOf(File("src/main/assets/dict/$code.txt"), File("app/src/main/assets/dict/$code.txt")).first { it.exists() }
+
+        private fun ngrams(code: String): File =
+            listOf(File("src/main/assets/dict/${code}_ngrams.txt"), File("app/src/main/assets/dict/${code}_ngrams.txt")).first { it.exists() }
 
         @BeforeClass
         @JvmStatic
         fun load() {
             en = dict("en").inputStream().use { WordList.parse("en", it) }
             es = dict("es").inputStream().use { WordList.parse("es", it) }
+            enNgrams = ngrams("en").inputStream().use { NgramModel.parse("en", it) }
+            esNgrams = ngrams("es").inputStream().use { NgramModel.parse("es", it) }
         }
     }
 
     private fun engine(history: UserHistory = UserHistory()) =
-        SuggestionEngine(listOf(en, es), history, KeyProximity.QWERTY)
+        SuggestionEngine(listOf(en, es), history, KeyProximity.QWERTY, listOf(enNgrams, esNgrams))
 
     private fun autocorrect(e: SuggestionEngine, typed: String, prev: String? = null): String? =
         e.suggest(typed, prev, autoCorrectEnabled = true).autoCorrect?.text
@@ -116,6 +124,19 @@ class SuggestionEngineTest {
         val p = e.predict("buenos")
         assertEquals("días", p.first().text)
         assertTrue(p.all { it.kind == CandidateKind.PREDICTION })
+    }
+
+    @Test
+    fun predictionsUseNgramLanguageModels() {
+        val e = engine()
+        val triPredict = e.predict("how", "are")
+        assertEquals("you", triPredict.first().text)
+
+        val biPredict = e.predict(null, "buenos")
+        assertEquals("días", biPredict.first().text)
+
+        val sentenceStarters = e.predict(null, null)
+        assertTrue(sentenceStarters.isNotEmpty())
     }
 
     @Test

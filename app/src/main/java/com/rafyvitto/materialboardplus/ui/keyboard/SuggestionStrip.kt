@@ -52,16 +52,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rafyvitto.materialboardplus.data.OneHandedMode
+import com.rafyvitto.materialboardplus.data.SplitKeyboardMode
 import com.rafyvitto.materialboardplus.engine.Candidate
 import com.rafyvitto.materialboardplus.engine.CandidateKind
 import com.rafyvitto.materialboardplus.ime.KeyboardController
 import com.rafyvitto.materialboardplus.ime.Panel
+import com.rafyvitto.materialboardplus.keyboard.SplitKeyboardMath
 
 private enum class StripContent { BLOCK, STATUS, ACTIONS, SUGGESTIONS }
 
@@ -81,6 +85,31 @@ fun SuggestionStrip(controller: KeyboardController, height: Dp, modifier: Modifi
             delay(1800)
             statusText = null
         }
+    }
+    val density = LocalDensity.current
+    val screenWidthDp = with(density) { LocalWindowInfo.current.containerSize.width.toDp().value }
+    val isWideScreen = screenWidthDp >= SplitKeyboardMath.UNFOLDED_MIN_WIDTH_DP
+    val splitActive = SplitKeyboardMath.shouldSplit(
+        mode = controller.settings.splitKeyboard,
+        keyboardMode = controller.mode,
+        oneHanded = controller.settings.oneHanded,
+        availableWidthDp = screenWidthDp,
+    )
+    val onToggleSplit: () -> Unit = {
+        if (splitActive) {
+            controller.updateSettings { setSplitKeyboard(SplitKeyboardMode.OFF) }
+            statusIcon = KeyboardIcons.SplitKeyboard
+            statusText = "Standard keyboard"
+        } else {
+            val nextMode = if (isWideScreen) SplitKeyboardMode.AUTO else SplitKeyboardMode.ALWAYS
+            controller.updateSettings {
+                setOneHanded(OneHandedMode.OFF)
+                setSplitKeyboard(nextMode)
+            }
+            statusIcon = KeyboardIcons.SplitKeyboard
+            statusText = "Split keyboard on"
+        }
+        statusKey++
     }
     val onToggleIncognito: () -> Unit = {
         val fieldEnforced = !controller.editor.learning
@@ -125,9 +154,9 @@ fun SuggestionStrip(controller: KeyboardController, height: Dp, modifier: Modifi
                 StripContent.BLOCK -> BlockPrompt(controller)
                 StripContent.STATUS -> StatusPill(statusIcon, statusText.orEmpty())
                 StripContent.ACTIONS -> if (controller.showActions) {
-                    ExpandedActionRow(controller, onToggleIncognito)
+                    ExpandedActionRow(controller, splitActive, onToggleSplit, onToggleIncognito)
                 } else {
-                    CompactActionRow(controller, onToggleIncognito)
+                    CompactActionRow(controller, isWideScreen, splitActive, onToggleSplit, onToggleIncognito)
                 }
                 StripContent.SUGGESTIONS -> SuggestionRow(controller)
             }
@@ -180,7 +209,13 @@ private fun BlockPrompt(controller: KeyboardController) {
 
 /** Default evenly-spaced toolbar matching the clean Material keyboard layout. */
 @Composable
-private fun CompactActionRow(controller: KeyboardController, onToggleIncognito: () -> Unit) {
+private fun CompactActionRow(
+    controller: KeyboardController,
+    isWideScreen: Boolean,
+    splitActive: Boolean,
+    onToggleSplit: () -> Unit,
+    onToggleIncognito: () -> Unit,
+) {
     val panel = controller.panel
     val incognito = controller.incognito
     Row(
@@ -191,6 +226,9 @@ private fun CompactActionRow(controller: KeyboardController, onToggleIncognito: 
         StripIcon(Icons.Outlined.SentimentSatisfied, "Emoji", panel == Panel.EMOJI) { controller.openPanel(Panel.EMOJI) }
         StripIcon(Icons.Outlined.ContentPaste, "Clipboard", panel == Panel.CLIPBOARD) { controller.openPanel(Panel.CLIPBOARD) }
         StripIcon(Icons.Outlined.TextFields, "Text editing", panel == Panel.TEXT_EDIT) { controller.openPanel(Panel.TEXT_EDIT) }
+        if (isWideScreen || splitActive) {
+            StripIcon(KeyboardIcons.SplitKeyboard, "Split keyboard", selected = splitActive, onClick = onToggleSplit)
+        }
         StripIcon(
             if (incognito) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
             "Incognito",
@@ -204,7 +242,12 @@ private fun CompactActionRow(controller: KeyboardController, onToggleIncognito: 
 
 /** Expanded scrollable action row shown after tapping the grid icon. */
 @Composable
-private fun ExpandedActionRow(controller: KeyboardController, onToggleIncognito: () -> Unit) {
+private fun ExpandedActionRow(
+    controller: KeyboardController,
+    splitActive: Boolean,
+    onToggleSplit: () -> Unit,
+    onToggleIncognito: () -> Unit,
+) {
     val panel = controller.panel
     val s = controller.settings
     val incognito = controller.incognito
@@ -218,6 +261,7 @@ private fun ExpandedActionRow(controller: KeyboardController, onToggleIncognito:
         StripIcon(Icons.Outlined.ContentPaste, "Clipboard", panel == Panel.CLIPBOARD) { controller.openPanel(Panel.CLIPBOARD) }
         StripIcon(Icons.Outlined.TextFields, "Text editing", panel == Panel.TEXT_EDIT) { controller.openPanel(Panel.TEXT_EDIT) }
         StripIcon(Icons.Outlined.SentimentSatisfied, "Emoji", panel == Panel.EMOJI) { controller.openPanel(Panel.EMOJI) }
+        StripIcon(KeyboardIcons.SplitKeyboard, "Split keyboard", selected = splitActive, onClick = onToggleSplit)
         StripIcon(Icons.Outlined.BackHand, "One-handed mode", s.oneHanded != OneHandedMode.OFF) {
             val next = if (s.oneHanded == OneHandedMode.OFF) OneHandedMode.RIGHT else OneHandedMode.OFF
             controller.updateSettings { setOneHanded(next) }

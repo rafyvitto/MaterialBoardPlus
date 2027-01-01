@@ -17,6 +17,7 @@ import com.rafyvitto.materialboardplus.keyboard.KeyAction
 import com.rafyvitto.materialboardplus.keyboard.KeyDef
 import com.rafyvitto.materialboardplus.keyboard.KeyType
 import com.rafyvitto.materialboardplus.keyboard.KeyboardLayout
+import com.rafyvitto.materialboardplus.keyboard.SplitKeyboardMath
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
@@ -66,6 +67,44 @@ fun computeKeyRects(layout: KeyboardLayout, width: Float, rowHeight: Float): Lis
     }
 }
 
+/**
+ * Computes key bounds for split keyboard mode on book-style foldables: two symmetric halves
+ * separated by a central hinge gap of [gapFraction] * [width].
+ */
+fun computeSplitKeyRects(
+    layout: KeyboardLayout,
+    width: Float,
+    rowHeight: Float,
+    gapFraction: Float,
+): List<List<KeyRect>> {
+    if (layout.rows.isEmpty() || width <= 0f) return emptyList()
+    val splitRows = SplitKeyboardMath.splitLayout(layout)
+    val clampedGap = gapFraction.coerceIn(0.08f, 0.34f)
+    val gapPx = width * clampedGap
+    val halfWidth = (width - gapPx) / 2f
+    val maxHalfUnits = SplitKeyboardMath.maxHalfUnits(splitRows)
+    val unit = halfWidth / maxHalfUnits
+    val rightOrigin = halfWidth + gapPx
+
+    return splitRows.mapIndexed { r, splitRow ->
+        val top = r * rowHeight
+        val rects = ArrayList<KeyRect>(splitRow.left.size + splitRow.right.size)
+        var leftX = (maxHalfUnits - splitRow.leftUnits) / 2f * unit
+        for (k in splitRow.left) {
+            val w = k.width * unit
+            rects += KeyRect(k, r, leftX, top, w, rowHeight)
+            leftX += w
+        }
+        var rightX = rightOrigin + (maxHalfUnits - splitRow.rightUnits) / 2f * unit
+        for (k in splitRow.right) {
+            val w = k.width * unit
+            rects += KeyRect(k, r, rightX, top, w, rowHeight)
+            rightX += w
+        }
+        rects
+    }
+}
+
 /** Observable touch state rendered by the key grid (pressed keys and the alternatives popup). */
 class GridTouchState {
     val pressed = mutableStateMapOf<PointerId, KeyRect>()
@@ -83,6 +122,10 @@ class KeyTouchHandler(private val controller: KeyboardController, private val st
     var longPressMs = 300L
     var spaceCursor = true
     var backspaceSwipe = true
+    /** True while split keyboard mode is active so the center hinge gap stays dead to stray taps. */
+    var splitActive = false
+    /** Maximum horizontal distance (px) outside a key edge that still snaps in split mode. */
+    var maxSnapDistancePx = 48f
     /** Touch slop and step sizes in px (set from density). */
     var slopPx = 24f
     var cursorStepPx = 28f
@@ -125,7 +168,24 @@ class KeyTouchHandler(private val controller: KeyboardController, private val st
         val rowH = rows[0].firstOrNull()?.height ?: return null
         val r = floor(p.y / rowH).toInt().coerceIn(0, rows.lastIndex)
         val row = rows[r]
-        return row.firstOrNull { p.x >= it.left && p.x < it.left + it.width } ?: row.minByOrNull { abs(it.centerX - p.x) }
+        val direct = row.firstOrNull { p.x >= it.left && p.x < it.left + it.width }
+        if (direct != null) return direct
+        if (!splitActive) {
+            return row.minByOrNull { abs(it.centerX - p.x) }
+        }
+        val nearest = row.minByOrNull { rect ->
+            when {
+                p.x < rect.left -> rect.left - p.x
+                p.x > rect.left + rect.width -> p.x - (rect.left + rect.width)
+                else -> 0f
+            }
+        } ?: return null
+        val edgeDist = when {
+            p.x < nearest.left -> nearest.left - p.x
+            p.x > nearest.left + nearest.width -> p.x - (nearest.left + nearest.width)
+            else -> 0f
+        }
+        return if (edgeDist <= maxSnapDistancePx) nearest else null
     }
 
     private fun down(change: PointerInputChange) {

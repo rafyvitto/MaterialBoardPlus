@@ -57,6 +57,7 @@ import com.rafyvitto.materialboardplus.ime.KeyboardController
 import com.rafyvitto.materialboardplus.ime.ShiftState
 import com.rafyvitto.materialboardplus.keyboard.KeyAction
 import com.rafyvitto.materialboardplus.keyboard.KeyType
+import com.rafyvitto.materialboardplus.keyboard.SplitKeyboardMath
 import com.rafyvitto.materialboardplus.ui.theme.GlassMath
 import com.rafyvitto.materialboardplus.ui.theme.GlassSpec
 import com.rafyvitto.materialboardplus.ui.theme.KeyStyleOption
@@ -167,18 +168,38 @@ fun KeyGrid(controller: KeyboardController, keyHeight: Dp, modifier: Modifier = 
             .padding(vertical = 4.dp, horizontal = 2.dp),
     ) {
         val widthPx = constraints.maxWidth.toFloat()
+        val widthDp = maxWidth.value
         val rowPx = with(density) { keyHeight.toPx() }
-        val rects = remember(layout, widthPx, rowPx) { computeKeyRects(layout, widthPx, rowPx) }
+        val splitActive = SplitKeyboardMath.shouldSplit(
+            mode = settings.splitKeyboard,
+            keyboardMode = controller.mode,
+            oneHanded = settings.oneHanded,
+            availableWidthDp = widthDp,
+        )
+        val rects = remember(layout, widthPx, widthDp, rowPx, splitActive) {
+            if (splitActive) {
+                computeSplitKeyRects(
+                    layout = layout,
+                    width = widthPx,
+                    rowHeight = rowPx,
+                    gapFraction = SplitKeyboardMath.gapFraction(widthDp),
+                )
+            } else {
+                computeKeyRects(layout, widthPx, rowPx)
+            }
+        }
         handler.rows = rects
         handler.gridWidth = widthPx
         handler.longPressMs = settings.longPressDelayMs.toLong()
         handler.spaceCursor = settings.spaceCursor
         handler.backspaceSwipe = settings.backspaceSwipe
+        handler.splitActive = splitActive
         with(density) {
             handler.slopPx = 14.dp.toPx()
             handler.cursorStepPx = 11.dp.toPx()
             handler.wordStepPx = 36.dp.toPx()
             handler.minCellPx = 34.dp.toPx()
+            handler.maxSnapDistancePx = 18.dp.toPx()
         }
 
         Box(

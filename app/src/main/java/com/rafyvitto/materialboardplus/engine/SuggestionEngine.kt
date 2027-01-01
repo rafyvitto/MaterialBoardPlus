@@ -50,9 +50,14 @@ class SuggestionEngine(
     dictionaries: List<WordList>,
     val history: UserHistory,
     proximity: KeyProximity = KeyProximity.QWERTY,
+    ngramModels: List<NgramModel> = emptyList(),
 ) {
     @Volatile
     var dictionaries: List<WordList> = dictionaries
+        private set
+
+    @Volatile
+    var ngramModels: List<NgramModel> = ngramModels
         private set
 
     @Volatile
@@ -66,10 +71,15 @@ class SuggestionEngine(
     @Volatile
     private var fallbackCache: Map<String, List<String>> = emptyMap()
 
-    fun setDictionaries(list: List<WordList>) {
+    fun setDictionaries(list: List<WordList>, ngrams: List<NgramModel> = emptyList()) {
         dictionaries = list
+        ngramModels = ngrams
         synchronized(languageContext) { languageContext.reset(list.map { it.language }) }
         fallbackCache = list.associate { it.language to it.topWords(FALLBACK_PREDICTIONS) }
+    }
+
+    fun setNgramModels(ngrams: List<NgramModel>) {
+        ngramModels = ngrams
     }
 
     fun setProximity(p: KeyProximity) {
@@ -78,7 +88,7 @@ class SuggestionEngine(
     }
 
     init {
-        setDictionaries(dictionaries)
+        setDictionaries(dictionaries, ngramModels)
     }
 
     /** True if [word] is in any active dictionary or was learned, and not blocked. */
@@ -99,13 +109,21 @@ class SuggestionEngine(
 
     private fun langBoost(language: String): Float = synchronized(languageContext) { languageContext.boost(language) }
 
-    private fun contextBoost(previous: String?, word: String): Float {
-        if (previous.isNullOrEmpty()) return 0f
-        val c = history.bigramCount(previous, word)
-        return min(MAX_CONTEXT_BOOST, c * 0.12f)
+    private fun contextBoost(prev2: String?, prev1: String?, word: String): Float {
+        if (prev1.isNullOrEmpty()) return 0f
+        val hCount = history.bigramCount(prev1, word)
+        val hBoost = min(MAX_CONTEXT_BOOST, hCount * 0.12f)
+        val nScore = ngramModels.maxOfOrNull { it.contextScore(prev2, prev1, word) } ?: 0f
+        val nBoost = nScore * MAX_NGRAM_BOOST
+        return (hBoost + nBoost).coerceAtMost(MAX_TOTAL_CONTEXT_BOOST)
     }
 
-    fun suggest(typed: String, previousWord: String?, autoCorrectEnabled: Boolean, limit: Int = 3): SuggestionResult {
+    private fun contextBoost(prev1: String?, word: String): Float = contextBoost(null, prev1, word)
+
+    fun suggest(typed: String, previousWord: String?, autoCorrectEnabled: Boolean, limit: Int = 3): SuggestionResult =
+        suggest(typed, null, previousWord, autoCorrectEnabled, limit)
+
+    fun suggest(typed: String, prev2: String?, prev1: String?, autoCorrectEnabled: Boolean, limit: Int = 3): SuggestionResult {
         if (typed.isBlank()) return SuggestionResult.EMPTY
         val lower = typed.lowercase()
         val key = TextFolding.fold(typed)
@@ -145,7 +163,7 @@ class SuggestionEngine(
                         val w = dict.word(idx)
                         val cost = if (w == lower) 0f else if (d == 0f) ACCENT_COST else d + MISMATCH_COST
                         val exactBonus = if (w == lower) EXACT_BONUS else 0f
-                        val score = dict.frequency(idx) * FREQ_WEIGHT - cost * COST_WEIGHT + lb + exactBonus + contextBoost(previousWord, w)
+                        val score = dict.frequency(idx) * FREQ_WEIGHT - cost * COST_WEIGHT + lb + exactBonus + contextBoost(prev2, prev1, w)
                         offer(w, if (w == lower) CandidateKind.TYPED else CandidateKind.CORRECTION, score, dict.language, cost, dict.frequency(idx))
                     }
                 }
@@ -157,7 +175,7 @@ class SuggestionEngine(
                 val f = dict.folded(idx)
                 if (f.length > n && scanned < MAX_PREFIX_SCAN) {
                     val w = dict.word(idx)
-                    val score = dict.frequency(idx) * FREQ_WEIGHT - COMPLETION_COST - (f.length - n) * 0.02f + lb + contextBoost(previousWord, w)
+                    val score = dict.frequency(idx) * FREQ_WEIGHT - COMPLETION_COST - (f.length - n) * 0.02f + lb + contextBoost(prev2, prev1, w)
                     offer(w, CandidateKind.COMPLETION, score, dict.language, 0f, dict.frequency(idx))
                 }
             }
@@ -168,13 +186,13 @@ class SuggestionEngine(
             val f = TextFolding.fold(w)
             val freq = min(0.95f, 0.55f + 0.05f * count)
             if (f.length > n && f.startsWith(key)) {
-                offer(w, CandidateKind.COMPLETION, freq - COMPLETION_COST - (f.length - n) * 0.02f + contextBoost(previousWord, w), null, 0f, freq)
+                offer(w, CandidateKind.COMPLETION, freq - COMPLETION_COST - (f.length - n) * 0.02f + contextBoost(prev2, prev1, w), null, 0f, freq)
             } else if (kotlin.math.abs(f.length - n) <= lenSlack) {
                 val d = dist.distance(key, f, maxCost)
                 if (d.isFinite()) {
                     val cost = if (w == lower) 0f else if (d == 0f) ACCENT_COST else d + MISMATCH_COST
                     val exactBonus = if (w == lower) EXACT_BONUS else 0f
-                    offer(w, if (w == lower) CandidateKind.TYPED else CandidateKind.CORRECTION, freq - cost * COST_WEIGHT + exactBonus + contextBoost(previousWord, w), null, cost, freq)
+                    offer(w, if (w == lower) CandidateKind.TYPED else CandidateKind.CORRECTION, freq - cost * COST_WEIGHT + exactBonus + contextBoost(prev2, prev1, w), null, cost, freq)
                 }
             }
         }
@@ -267,29 +285,55 @@ class SuggestionEngine(
         return null
     }
 
-    /** Next-word predictions after [previousWord] (null at the start of the text). */
-    fun predict(previousWord: String?, limit: Int = 3): List<Candidate> {
+    /** Next-word predictions after [prev1] (and optional [prev2]). Returns sentence starters when [prev1] is null/blank. */
+    fun predict(prev2: String?, prev1: String?, limit: Int = 3): List<Candidate> {
         val out = LinkedHashMap<String, Candidate>()
-        if (!previousWord.isNullOrBlank()) {
-            for ((w, c) in history.nextWords(previousWord, limit * 2)) {
+
+        // 1. User history predictions (learned word pairs)
+        if (!prev1.isNullOrBlank()) {
+            for ((w, c) in history.nextWords(prev1, limit * 2)) {
                 val shown = dictionaries.firstOrNull { it.contains(w) }?.display(w) ?: w
-                out.putIfAbsent(shown.lowercase(), Candidate(shown, CandidateKind.PREDICTION, c.toFloat()))
+                out.putIfAbsent(shown.lowercase(), Candidate(shown, CandidateKind.PREDICTION, c.toFloat() * 1.5f))
                 if (out.size >= limit) break
             }
         }
+
+        // 2. Bundled N-gram language model predictions (bigrams / trigrams / sentence starters)
+        if (out.size < limit && ngramModels.isNotEmpty()) {
+            val dominantLang = synchronized(languageContext) { languageContext.dominant }
+            val sortedModels = ngramModels.sortedByDescending { model ->
+                if (model.language == dominantLang) 2 else 1
+            }
+            for (model in sortedModels) {
+                val predictions = model.predict(prev2, prev1, limit * 2)
+                for (entry in predictions) {
+                    if (out.size >= limit) break
+                    val lower = entry.word.lowercase()
+                    if (history.isBlocked(lower) || lower.equals(prev1, ignoreCase = true)) continue
+                    val shown = dictionaries.firstOrNull { it.contains(lower) }?.display(entry.word) ?: entry.word
+                    out.putIfAbsent(lower, Candidate(shown, CandidateKind.PREDICTION, entry.score, model.language))
+                }
+            }
+        }
+
+        // 3. Fallback dictionary top words
         if (out.size < limit) {
             val lang = synchronized(languageContext) { languageContext.dominant }
             val dict = dictionaries.firstOrNull { it.language == lang } ?: dictionaries.firstOrNull()
             val fallback = fallbackCache[dict?.language].orEmpty()
             for (w in fallback) {
                 if (out.size >= limit) break
-                if (history.isBlocked(w) || w.equals(previousWord, ignoreCase = true)) continue
+                if (history.isBlocked(w) || w.equals(prev1, ignoreCase = true)) continue
                 val shown = dict?.display(w) ?: w
-                out.putIfAbsent(shown.lowercase(), Candidate(shown, CandidateKind.PREDICTION))
+                out.putIfAbsent(shown.lowercase(), Candidate(shown, CandidateKind.PREDICTION, 0.1f, dict?.language))
             }
         }
+
         return out.values.take(limit)
     }
+
+    /** Overload for single previous word compatibility. */
+    fun predict(previousWord: String?, limit: Int = 3): List<Candidate> = predict(null, previousWord, limit)
 
     companion object {
         const val FREQ_WEIGHT = 1.0f
@@ -300,6 +344,8 @@ class SuggestionEngine(
         const val MISMATCH_COST = 0.05f
         const val COMPLETION_COST = 0.3f
         const val MAX_CONTEXT_BOOST = 0.35f
+        const val MAX_NGRAM_BOOST = 0.40f
+        const val MAX_TOTAL_CONTEXT_BOOST = 0.50f
         const val MIN_AUTOCORRECT_SCORE = -0.35f
         const val MAX_PREFIX_SCAN = 4000
         const val FALLBACK_PREDICTIONS = 12

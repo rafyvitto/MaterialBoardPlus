@@ -1,0 +1,292 @@
+# MaterialBoard+ bundled Spanish N-gram model (sentence starters, bigrams, trigrams)
+# Format:
+#   1<TAB>word:score,...
+#   2<TAB>prev1<TAB>next:score,...
+#   3<TAB>prev2 prev1<TAB>next:score,...
+
+1	Hola:96,Qué:92,Buenos:88,Buenas:86,Gracias:85,Cómo:84,Por:82,Estoy:80,Te:78,No:76,Sí:74,Me:72
+
+# ---- Bigrams -----------------------------------------------------------------------------------
+2	hola	cómo:96,qué:94,buenos:90,buenas:88,todo:84,amigo:80,amiga:78,mi:76
+2	buenos	días:99
+2	buenas	tardes:96,noches:96,qué:84
+2	cómo	estás:98,te:94,vas:92,va:90,andan:86,se:84,fue:82,haces:80,puedo:78
+2	qué	tal:98,pasa:95,haces:94,bueno:92,bien:90,hora:88,te:86,más:84,rico:82,lindo:80,pena:78,pasó:76
+2	por	favor:98,eso:94,qué:92,la:90,el:88,supuesto:86,cierto:85,aquí:84,acá:82,fin:80,ahora:78,si:76
+2	para	el:94,la:92,que:90,mí:88,ti:86,ver:84,hacer:82,ir:80,mañana:78,hoy:76,todos:74
+2	muchas	gracias:99,veces:92,cosas:88,felicidades:86,personas:82
+2	mucho	gusto:96,tiempo:94,mejor:92,más:90,cuidado:86,trabajo:84,éxito:82
+2	gracias	por:98,a:92,mi:86,igualmente:84,de:82,amigo:80
+2	de	la:96,los:94,mi:92,acuerdo:90,nada:89,verdad:88,todo:86,nuevo:84,repente:82,pronto:80,hecho:78
+2	del	día:94,mundo:92,trabajo:90,año:88,todo:86,tiempo:84
+2	en	la:96,el:95,casa:92,un:90,mi:88,serio:86,realidad:84,seguida:82,cuanto:80,camino:78,línea:76
+2	a	la:96,ver:95,las:92,veces:90,tiempo:88,casa:86,qué:84,mi:82,ti:80,todos:78,punto:76
+2	al	final:96,menos:94,parecer:90,principio:88,día:86,trabajo:84,rato:82
+2	con	el:94,la:92,mucho:90,mi:88,los:86,un:84,todo:82,nosotros:80,tigo:70
+2	sin	embargo:96,duda:94,problema:92,problemas:90,nada:86,querer:84
+2	yo	estoy:94,tengo:92,creo:90,también:89,quiero:88,voy:86,puedo:84,no:82,me:80,te:78
+2	tú	estás:94,tienes:92,sabes:90,quieres:88,puedes:86,eres:84,cómo:82,qué:80
+2	él	está:94,tiene:92,dijo:90,es:88,va:86,me:84,no:82
+2	ella	está:94,tiene:92,dijo:90,es:88,va:86,me:84,no:82
+2	nosotros	estamos:94,tenemos:92,vamos:90,podemos:88,somos:86,nos:84
+2	ellos	están:94,tienen:92,van:90,son:88,dijeron:84
+2	estoy	en:96,bien:95,aquí:92,muy:90,llegando:88,trabajando:86,esperando:84,ocupado:82,listo:80,seguro:78
+2	estás	bien:96,en:92,haciendo:90,listo:88,aquí:86,libre:84,seguro:82,ocupado:80
+2	está	bien:98,muy:94,en:92,listo:90,todo:88,aquí:86,perfecto:84,genial:82,pasando:80
+2	estamos	en:96,bien:92,listos:90,aquí:88,llegando:86,trabajando:84
+2	están	en:94,bien:92,todos:90,aquí:88,muy:86,listos:84
+2	estaba	en:94,pensando:92,esperando:90,trabajando:88,viendo:86,haciendo:84,buscando:82
+2	tengo	que:98,un:94,una:92,mucho:90,muchas:88,ganas:86,tiempo:84,hambre:82,sueño:80,miedo:78
+2	tienes	que:96,razón:94,tiempo:92,un:90,una:88,alguna:84,algo:82
+2	tiene	que:96,un:92,una:90,razón:88,sentido:86,mucho:84,todo:82
+2	tenemos	que:98,un:92,una:90,tiempo:86,mucho:84
+2	tenía	que:96,un:90,una:88,ganas:86,mucho:84
+2	quiero	ir:94,ver:92,saber:90,decirte:88,hacer:86,que:85,estar:84,comprar:82,comer:80
+2	quieres	ir:94,que:92,ver:90,hacer:88,comer:86,venir:84,algo:82
+2	quiere	ir:94,que:92,hacer:90,ver:88,decir:86,estar:84
+2	quería	saber:96,decirte:94,preguntarte:92,ver:90,ir:88,agradecerte:84
+2	puedo	ir:94,hacer:92,ver:90,ayudar:88,pasar:86,llamar:84,creer:82
+2	puedes	enviar:94,mandar:92,venir:90,hacer:88,ayudarme:86,pasar:84,ver:82,llamar:80
+2	puede	ser:98,que:94,hacer:90,ir:88,estar:86,ver:84
+2	podemos	ir:94,ver:92,hacer:90,hablar:88,quedar:86,vernos:84
+2	voy	a:99,para:92,en:88,camino:86,llegando:84,saliendo:82,bien:80
+2	vas	a:99,para:90,bien:86,hacia:82
+2	va	a:99,todo:92,bien:90,muy:86
+2	vamos	a:99,para:90,bien:86,ya:84,todos:82
+2	van	a:99,para:88,bien:84
+2	me	gusta:96,encanta:94,parece:92,alegro:90,voy:88,avisas:86,dices:84,puedes:82,da:80,hace:78,siento:76,importa:74
+2	te	quiero:96,amo:94,llamo:92,aviso:90,mando:88,envío:86,parece:84,gusta:82,cuento:80,veo:78,extraño:76,escribo:74
+2	se	puede:94,me:92,ve:90,va:88,nota:86,siente:84,llama:82,hace:80
+2	nos	vemos:98,hablamos:94,vamos:92,quedamos:88,llamamos:86,avisa:82
+2	les	aviso:94,mando:92,envío:90,cuento:88,digo:86,deseo:84
+2	lo	siento:98,que:96,sé:94,mejor:92,mismo:90,siento:89,siento:88,bueno:86,único:84,malo:82,antes:80
+2	la	verdad:96,casa:92,vida:90,semana:88,noche:86,tarde:84,mañana:82,gente:80,otra:78,mejor:76,hora:74
+2	el	día:95,trabajo:92,tiempo:90,fin:88,mundo:86,mismo:84,lunes:82,viernes:80,sábado:78,domingo:76,teléfono:74
+2	los	días:94,dos:92,demás:90,amigos:88,niños:86,mejores:84
+2	las	cosas:94,personas:92,dos:90,tres:88,horas:86,fotos:84,noticias:82
+2	un	poco:96,rato:94,momento:92,día:90,abrazo:89,beso:88,saludo:86,minuto:84,segundo:82,buen:80
+2	una	vez:96,cosa:92,pregunta:90,idea:88,hora:86,semana:84,foto:82,pena:80
+2	mi	amor:96,casa:94,vida:92,familia:90,mamá:88,papá:86,amigo:84,teléfono:82,trabajo:80,hermano:78,hermana:76
+2	tu	casa:94,familia:92,día:90,trabajo:88,número:86,nombre:84,tiempo:82,vida:80
+2	su	casa:92,familia:90,trabajo:88,vida:86,tiempo:84
+2	nuestro	equipo:92,trabajo:90,plan:88,día:86
+2	nuestra	casa:94,familia:92,vida:90,reunión:86
+2	no	sé:98,te:94,me:93,puedo:92,hay:91,tengo:90,es:88,importa:86,pasa:85,creo:84,quiero:82,voy:80
+2	sí	claro:96,por:94,ya:90,está:88,me:86,te:84,todo:82
+2	ya	estoy:96,voy:94,llegué:92,te:90,me:88,lo:86,está:84,se:82,viene:80,casi:78
+2	todavía	no:98,estoy:92,me:88,falta:86,queda:84
+2	aún	no:98,estoy:92,está:88,queda:84
+2	siempre	me:92,estoy:90,que:88,es:86,te:84,lo:82
+2	nunca	me:92,he:90,se:88,lo:86,te:84,más:82
+2	también	te:92,me:90,es:88,está:86,puedo:84,quiero:82,tengo:80
+2	pero	no:96,bueno:94,si:92,es:90,ya:88,me:86,te:84,creo:82
+2	porque	no:96,es:92,me:90,estoy:88,tengo:86,ya:84,el:82,la:80
+2	si	quieres:96,puedes:94,no:92,te:90,me:88,es:86,está:84,tienes:82,necesitas:80
+2	cuando	puedas:96,quieras:94,llegues:92,estés:90,tengas:88,salgas:86,nos:84
+2	donde	estás:96,está:94,nos:88,quieras:86,sea:84
+2	dónde	estás:98,está:94,nos:90,vas:88,están:86
+2	más	tarde:98,o:94,bien:92,que:90,tiempo:88,allá:86,cerca:84,fácil:82
+2	muy	bien:98,bueno:94,bonito:92,lindo:90,feliz:88,pronto:86,importante:84,rico:82,interesante:80
+2	bien	gracias:98,y:94,todo:90,por:88,aquí:86,hecho:84
+2	todo	bien:98,el:94,lo:92,esto:90,está:88,listo:86,perfecto:84
+2	nada	más:96,de:92,que:90,mal:88,todavía:84
+2	algo	más:96,así:94,de:92,que:90,nuevo:88,bueno:86
+2	creo	que:99,en:86,lo:82
+2	pienso	que:98,en:92,ir:86
+2	espero	que:99,verte:92,tu:88,poder:86
+2	necesito	que:94,un:92,una:90,ayuda:88,hablar:86,ver:84,saber:82
+2	hablamos	luego:96,mañana:94,después:92,más:90,pronto:88
+2	hasta	luego:98,mañana:96,pronto:94,ahora:90,que:88,el:86
+2	nos	vemos:99,hablamos:94,vamos:92
+2	claro	que:99,dime:90,sin:88,por:86
+2	dale	nos:94,perfecto:92,genial:90,listo:88,gracias:86
+2	listo	ya:94,gracias:92,perfecto:90,nos:88
+2	perfecto	gracias:96,nos:94,entonces:90,te:88,ahí:86
+2	genial	gracias:96,nos:94,me:90,qué:88
+2	feliz	cumpleaños:99,día:95,año:94,navidad:92,semana:88,viernes:86,fin:84
+2	felices	fiestas:98,vacaciones:92
+2	buen	día:98,trabajo:94,provecho:92,viaje:90,fin:88,tiempo:86
+2	fin	de:99
+2	cada	día:96,vez:95,uno:92,semana:90,año:88
+2	otra	vez:99,cosa:94,persona:88,semana:86
+2	otro	día:98,lado:94,rato:90,momento:88
+2	mismo	tiempo:96,día:92,lugar:90
+2	esta	semana:96,noche:95,tarde:94,mañana:92,vez:90,bien:86
+2	este	fin:96,año:94,mes:92,día:90,lunes:88,viernes:86
+2	hoy	en:94,por:92,es:90,estoy:88,tengo:86,voy:84,no:82
+2	mañana	por:94,en:92,te:90,nos:88,voy:86,tengo:84,es:82
+2	ahora	mismo:98,estoy:94,te:92,no:90,sí:88,voy:86
+2	aquí	estoy:98,en:94,te:92,tienes:90,todo:88
+2	ahí	te:96,estoy:94,nos:92,vamos:90,está:88
+2	casi	listo:96,llegando:94,siempre:90,nada:88,todos:86
+2	solo	un:94,quería:92,que:90,por:88,para:86,te:84
+2	sólo	un:94,quería:92,que:90,por:88
+2	poco	a:96,más:94,de:92,tiempo:90
+2	mucho	más:96,tiempo:94,gusto:92,mejor:90
+2	antes	de:99,que:94
+2	después	de:99,hablamos:94,te:92,nos:90
+2	cerca	de:99
+2	lejos	de:99
+2	dentro	de:99
+2	fuera	de:99
+2	encima	de:99
+2	alrededor	de:99
+2	acerca	de:99
+2	aparte	de:99
+2	además	de:98,que:90
+2	a	pesar:94,veces:96,ver:95
+2	pesar	de:99
+2	respecto	a:99
+2	junto	a:96,con:94
+2	en	cuanto:96,seguida:94,serio:92,casa:92,camino:90
+2	dime	qué:96,si:94,cuando:92,cómo:90
+2	avísame	cuando:98,si:96,por:90
+2	cuéntame	cómo:96,qué:94,todo:92
+2	mándame	un:96,el:94,la:92,las:90,tu:88
+2	envíame	el:96,la:94,un:92,tu:90
+2	perdón	por:98,no:92,me:88
+2	disculpa	la:94,por:92,no:90,que:88
+2	ojalá	que:98,puedas:94,sí:92,todo:90
+2	tal	vez:99
+2	quizás	mañana:92,más:90,no:88,sí:86,pueda:84
+2	igual	que:94,te:92,nos:90,gracias:88
+2	qué	ganas:90,buena:92,lástima:88,emoción:86,alegría:84,suerte:84
+
+# ---- Trigrams ----------------------------------------------------------------------------------
+3	hola cómo	estás:99,te:92,vas:90,va:88
+3	hola qué	tal:99,haces:94,pasa:92
+3	cómo estás	hoy:94,todo:92,amigo:88,amiga:86,mi:84
+3	cómo te	va:98,fue:96,sientes:92,encuentras:90,llamas:88
+3	qué tal	estás:96,todo:94,tu:92,el:90,va:88,te:86
+3	qué haces	hoy:94,ahora:92,esta:88,por:86
+3	qué pasa	con:96,hoy:90,aquí:88
+3	qué hora	es:98,nos:94,llegas:92,sales:90
+3	a qué	hora:99
+3	buenos días	a:92,cómo:94,mi:92,espero:90,que:88
+3	buenas tardes	cómo:94,a:92,qué:90
+3	buenas noches	que:96,descanses:94,nos:90,mi:88
+3	que descanses	bien:96,mucho:92,nos:88
+3	muchas gracias	por:99,a:92,de:90,amigo:88
+3	gracias por	la:96,el:94,tu:92,todo:91,avisar:90,ayudarme:88,escribir:86,enviar:84
+3	por favor	dime:94,avísame:92,envíame:90,mándame:88,ayúdame:86,confirma:84
+3	por supuesto	que:99
+3	supuesto que	sí:98,no:90
+3	claro que	sí:99,no:90
+3	de nada	con:94,para:92,cuando:90
+3	con mucho	gusto:99
+3	de acuerdo	con:98,nos:92,perfecto:90
+3	en serio	no:92,qué:90,me:88
+3	la verdad	es:98,que:96,no:92,sí:88
+3	verdad es	que:99
+3	lo siento	mucho:99,de:92,por:90,pero:88
+3	no pasa	nada:99
+3	no hay	problema:99,de:92,nada:90,nadie:86
+3	no te	preocupes:99,olvides:94,puedo:90,voy:88
+3	te preocupes	por:96,todo:92,no:90
+3	no sé	qué:98,si:96,cómo:94,dónde:92,cuándo:90,por:88
+3	no puedo	creer:94,ir:92,esperar:90,ver:88,hacer:86,más:84
+3	no tengo	tiempo:96,idea:94,ni:92,ganas:90,problema:88,dinero:84
+3	no me	digas:94,gusta:92,importa:90,acuerdo:88,funciona:86,deja:84
+3	no creo	que:99
+3	yo creo	que:99
+3	creo que	sí:96,no:95,es:94,está:92,va:90,voy:88,podemos:86,tengo:84
+3	espero que	estés:98,todo:96,te:94,tengas:92,podamos:90,nos:88,sea:86
+3	que estés	muy:96,bien:95,teniendo:88
+3	que tengas	un:98,una:96,buen:94,excelente:92,mucho:88
+3	tengas un	buen:98,excelente:96,feliz:94,gran:92,lindo:90
+3	un buen	día:99,fin:94,rato:90,trabajo:88
+3	fin de	semana:99,año:92,mes:90
+3	este fin	de:99
+3	el fin	de:99
+3	feliz fin	de:99
+3	buen fin	de:99
+3	voy a	ir:96,ver:94,hacer:92,estar:90,llegar:88,salir:86,llamar:84,dormir:82,comer:80
+3	vas a	ir:96,hacer:94,estar:92,venir:90,ver:88,salir:86
+3	va a	ser:96,estar:94,llover:90,ir:88,pasar:86,tener:84
+3	vamos a	ver:98,ir:96,hacer:94,comer:92,salir:90,estar:88,hablar:86
+3	van a	ir:96,venir:94,estar:92,hacer:90
+3	tengo que	ir:96,hacer:94,trabajar:92,salir:90,ver:88,hablar:86,estudiar:84,terminar:82
+3	tienes que	ver:96,ir:94,hacer:92,venir:90,probar:88
+3	tenemos que	ir:96,hablar:94,ver:92,hacer:90,salir:88,organizar:86
+3	tengo muchas	ganas:98,cosas:92
+3	tengo ganas	de:99
+3	ganas de	ver:96,ir:94,verte:94,salir:92,comer:90,dormir:88
+3	me gusta	mucho:98,más:94,la:90,el:88,que:86
+3	me encanta	mucho:94,la:92,el:90,esa:88,esto:86,que:84
+3	me parece	bien:98,genial:96,perfecto:94,que:92,muy:90
+3	me alegro	mucho:99,de:94,que:90
+3	te quiero	mucho:99,ver:92,decir:90,preguntar:88
+3	te amo	mucho:99,demasiado:92,mi:90
+3	te extraño	mucho:99
+3	te veo	mañana:96,luego:94,allá:92,pronto:90,ahora:88,en:86
+3	te aviso	cuando:98,en:94,apenas:92,más:90,si:88
+3	te llamo	en:96,luego:94,más:92,cuando:90,ahora:88
+3	te mando	un:98,el:94,la:92,las:90,mensaje:88
+3	mando un	abrazo:98,beso:96,saludo:94,mensaje:92,link:88
+3	un abrazo	grande:96,fuerte:94,enorme:90
+3	nos vemos	mañana:98,luego:96,pronto:94,allá:92,en:90,el:88,esta:86
+3	hasta luego	nos:94,que:92,cuídate:90
+3	hasta mañana	que:96,descanses:94,nos:90
+3	más tarde	te:96,nos:94,hablamos:92,voy:88
+3	más o	menos:99
+3	poco a	poco:99
+3	un poco	de:98,más:96,tarde:92,cansado:88,ocupado:86
+3	en un	rato:98,minuto:96,momento:94,segundo:92,par:90
+3	un par	de:99
+3	en camino	para:94,ya:92,llego:90
+3	estoy en	casa:96,camino:95,el:94,la:92,reunión:90,trabajo:88
+3	ya estoy	en:96,llegando:95,aquí:94,listo:92,casi:90,saliendo:88
+3	ya voy	saliendo:96,en:94,para:92,llegando:90
+3	voy para	allá:98,casa:94,el:90,la:88
+3	para allá	en:94,ya:92
+3	a la	casa:94,hora:92,noche:90,tarde:88,vez:86,oficina:84
+3	en la	casa:94,oficina:92,noche:90,tarde:88,mañana:86,calle:84
+3	por la	mañana:98,tarde:96,noche:94
+3	a las	dos:92,tres:92,cuatro:90,cinco:90,seis:90,siete:90,ocho:92,nueve:90,diez:90
+3	todo bien	gracias:98,por:94,aquí:92,y:90
+3	bien gracias	y:96,a:92,por:90
+3	y tú	cómo:98,qué:94
+3	a veces	me:94,es:92,no:90,se:88,pienso:86
+3	otra vez	no:92,gracias:90,por:88,me:86
+3	de nuevo	gracias:94,por:92,en:90,aquí:88
+3	antes de	ir:94,salir:92,dormir:90,empezar:88,que:86
+3	después de	la:94,comer:92,trabajar:90,todo:88,eso:86
+3	en cuanto	pueda:98,llegue:96,sepa:94,tenga:92,salga:90
+3	sin embargo	no:94,es:92,creo:90,el:88
+3	a pesar	de:99
+3	pesar de	todo:96,que:94
+3	de todas	formas:98,maneras:96
+3	por otro	lado:99
+3	al mismo	tiempo:99
+3	el mismo	día:96,lugar:94,tiempo:92
+3	todo el	día:98,mundo:96,tiempo:94,rato:90
+3	todos los	días:99,años:90,meses:88
+3	cada vez	más:98,que:96,mejor:92
+3	lo antes	posible:99
+3	lo mejor	es:96,que:94,para:92,de:90
+3	qué bueno	que:98,me:94,saber:90
+3	qué bien	me:96,que:94,por:90
+3	qué rico	se:94,me:92,qué:88
+3	qué pena	que:96,me:92,no:90
+3	feliz cumpleaños	que:96,te:94,espero:92,pásala:90
+3	feliz año	nuevo:99
+3	si quieres	podemos:96,nos:94,vamos:92,te:90,lo:88
+3	si puedes	por:94,avísame:92,envíame:90,ven:88,llámame:86
+3	cuando puedas	me:96,avísame:94,envíame:92,llámame:90,te:88
+3	cuando llegues	me:96,avísame:94,te:90
+3	avísame cuando	llegues:98,salgas:96,estés:94,puedas:92,quieras:90
+3	puedes enviar	el:94,la:92,las:90,un:88,por:86
+3	puedes mandar	el:94,la:92,las:90,un:88,una:86
+3	puede ser	que:98,hoy:90,mañana:88
+3	como siempre	gracias:92,muy:90,todo:88
+3	por si	acaso:99,necesitas:92,quieres:90
+3	si acaso	te:94,necesitas:92,me:90
+3	al final	del:96,no:92,sí:90,de:88
+3	al menos	uno:92,ya:90,no:88,tengo:86
+3	de hecho	ya:94,estoy:92,no:90,sí:88,creo:86
+3	por cierto	te:94,cómo:92,qué:90,ya:88,me:86
+3	o sea	que:99
+3	es decir	que:98
+3	para mí	es:96,está:94,no:92,fue:90
+3	a mí	me:98,también:94,no:92
+3	a ti	también:98,te:94,qué:90

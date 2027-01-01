@@ -60,8 +60,14 @@ data class EditorProfile(
 
             val action = info.imeOptions and EditorInfo.IME_MASK_ACTION
             val noEnterAction = (info.imeOptions and EditorInfo.IME_FLAG_NO_ENTER_ACTION) != 0
+            val isSearchOrAddressBar = field == FieldKind.URL ||
+                variation == InputType.TYPE_TEXT_VARIATION_FILTER ||
+                variation == InputType.TYPE_TEXT_VARIATION_WEB_EDIT_TEXT ||
+                action == EditorInfo.IME_ACTION_SEARCH
+
             val enterAction = when {
                 noEnterAction || multiLine -> EditorInfo.IME_ACTION_NONE
+                isSearchOrAddressBar -> EditorInfo.IME_ACTION_SEARCH
                 action == EditorInfo.IME_ACTION_UNSPECIFIED -> EditorInfo.IME_ACTION_NONE
                 else -> action
             }

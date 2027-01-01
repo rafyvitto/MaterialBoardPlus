@@ -2,6 +2,7 @@ package com.rafyvitto.materialboardplus.data
 
 import android.content.Context
 import android.util.Log
+import com.rafyvitto.materialboardplus.engine.NgramModel
 import com.rafyvitto.materialboardplus.engine.UserHistory
 import com.rafyvitto.materialboardplus.engine.WordList
 import kotlinx.coroutines.CoroutineScope
@@ -19,6 +20,7 @@ data class LanguageInfo(val code: String, val name: String, val nativeName: Stri
 /** Loads bundled dictionaries once per process and keeps them in memory. */
 class DictionaryRepository(private val context: Context) {
     private val cache = HashMap<String, WordList>()
+    private val ngramCache = HashMap<String, NgramModel>()
     private val mutex = Mutex()
 
     suspend fun load(code: String): WordList? = mutex.withLock {
@@ -30,7 +32,18 @@ class DictionaryRepository(private val context: Context) {
         }?.also { cache[code] = it }
     }
 
+    suspend fun loadNgram(code: String): NgramModel? = mutex.withLock {
+        ngramCache[code]?.let { return it }
+        withContext(Dispatchers.IO) {
+            runCatching {
+                context.assets.open("dict/${code}_ngrams.txt").use { NgramModel.parse(code, it) }
+            }.onFailure { Log.w(TAG, "No ngrams for $code", it) }.getOrNull()
+        }?.also { ngramCache[code] = it }
+    }
+
     suspend fun loadAll(codes: List<String>): List<WordList> = codes.mapNotNull { load(it) }
+
+    suspend fun loadAllNgrams(codes: List<String>): List<NgramModel> = codes.mapNotNull { loadNgram(it) }
 
     companion object {
         private const val TAG = "DictionaryRepository"

@@ -1,0 +1,324 @@
+# MaterialBoard+ bundled English N-gram model (sentence starters, bigrams, trigrams)
+# Format:
+#   1<TAB>word:score,...
+#   2<TAB>prev1<TAB>next:score,...
+#   3<TAB>prev2 prev1<TAB>next:score,...
+
+1	I:95,The:88,Hey:85,Thanks:82,Can:80,How:78,What:76,Yes:74,No:72,Please:70,Good:68,Just:66
+
+# ---- Bigrams -----------------------------------------------------------------------------------
+2	i	am:95,have:92,think:90,don't:89,will:88,can:86,was:85,know:84,want:82,need:80,just:78,love:75
+2	i'm	not:95,going:92,sorry:88,good:86,so:84,here:82,on:80,just:78,fine:75,ready:72,sure:70
+2	i'll	be:96,let:92,send:88,call:85,see:82,do:80,check:78,get:76,text:74
+2	i've	been:95,got:88,never:85,had:82,seen:78,done:75,already:72
+2	i'd	like:96,love:92,be:85,rather:82,say:78
+2	you	are:96,can:92,have:90,know:88,want:86,don't:84,should:80,need:78,will:76,doing:74,too:72
+2	you're	welcome:96,right:90,so:85,the:82,not:80,going:78,doing:75
+2	you'll	be:94,need:88,get:85,have:82,see:78
+2	we	are:95,can:92,have:90,should:88,need:86,will:84,were:80,got:78,just:74
+2	we're	going:94,not:88,on:84,here:80,almost:78,ready:76
+2	we'll	be:95,see:90,do:84,get:80,let:76
+2	they	are:96,were:90,have:88,can:85,will:82,don't:80,said:78
+2	they're	not:92,going:88,here:84,all:80,coming:76
+2	he	is:96,was:94,has:90,said:86,can:84,will:80,didn't:78
+2	he's	not:92,going:88,here:84,a:82,so:78
+2	she	is:96,was:94,has:90,said:86,can:84,will:80,didn't:78
+2	she's	not:92,going:88,here:84,a:82,so:78
+2	it	is:96,was:94,will:88,would:84,looks:82,works:80,sounds:78,takes:75,makes:74
+2	it's	a:95,not:94,so:90,been:86,fine:84,okay:82,good:80,all:78,just:76,time:74
+2	that	is:95,was:92,would:88,sounds:86,makes:82,means:78,works:76
+2	that's	great:95,good:92,true:90,fine:88,awesome:86,why:84,what:82,not:80,nice:78,crazy:75
+2	this	is:98,was:90,one:88,week:84,morning:82,time:80,weekend:78,year:75
+2	there	is:96,are:94,was:88,were:82,will:78
+2	there's	a:95,no:92,nothing:86,so:82,still:78
+2	here	is:95,are:92,you:88,we:84,right:78
+2	here's	the:95,a:90,my:85,what:82
+2	what	is:95,are:94,do:92,a:88,about:86,time:84,did:82,happened:80,else:78,kind:75
+2	what's	up:96,going:92,the:88,new:86,wrong:82,your:80
+2	how	are:98,is:92,do:90,much:88,about:86,many:84,was:82,long:80,did:78,come:74
+2	how's	it:95,everything:90,your:86,that:82
+2	where	are:96,is:94,do:88,did:86,can:82,should:78
+2	when	is:94,are:92,do:90,will:88,you:86,we:84,did:82,can:80
+2	who	is:96,are:92,was:88,knows:84,else:80,did:78
+2	why	is:94,are:92,do:90,did:88,not:86,don't:84,would:80
+2	can	you:96,i:94,we:90,be:86,get:82,do:80,help:78,send:76
+2	could	you:96,be:90,i:86,we:84,have:82,not:78
+2	would	you:95,be:94,like:92,love:88,have:84,not:80
+2	should	be:94,i:92,we:90,have:86,do:82,not:80
+2	will	be:96,you:90,have:86,do:84,get:82,let:80,send:78
+2	do	you:98,not:92,it:88,that:86,we:84,they:80,this:78
+2	does	it:94,that:92,not:88,this:84,anyone:80
+2	did	you:98,not:90,it:86,that:84,they:80,we:78
+2	don't	know:96,think:94,worry:92,want:90,have:88,forget:86,mind:84,need:82,be:78
+2	didn't	know:95,get:90,have:88,see:86,want:84,mean:82,work:80
+2	doesn't	matter:94,work:92,make:90,have:86,seem:82,look:80
+2	can't	wait:96,believe:92,do:88,find:86,make:84,get:82,see:80,stop:78
+2	won't	be:96,work:90,have:86,do:82,let:80
+2	isn't	it:94,that:90,a:86,working:82,there:78
+2	aren't	you:94,they:88,we:84,going:80
+2	haven't	seen:92,been:90,heard:88,had:86,got:84,tried:80
+2	have	a:96,to:94,you:92,been:88,any:84,some:82,the:80,fun:78,time:76
+2	has	been:96,a:90,to:88,the:84,not:80
+2	had	a:95,to:92,been:86,the:82,some:78
+2	am	i:92,going:90,not:88,so:84,here:82,good:80,sorry:78
+2	is	it:95,that:94,a:92,the:90,not:88,this:86,there:84,going:82,good:78
+2	are	you:98,we:92,they:88,there:86,the:84,not:82,going:80,good:76
+2	was	a:94,the:92,just:90,not:88,so:86,it:84,going:82,good:78
+2	were	you:94,not:88,just:84,going:82,the:80
+2	be	there:94,able:92,a:90,back:88,great:86,good:84,sure:82,right:80,careful:78
+2	been	a:94,working:90,trying:88,there:86,busy:84,so:82,great:80
+2	going	to:98,on:88,out:86,home:84,back:82,well:78
+2	want	to:98,you:88,me:86,a:84,some:82,somebody:70,that:76
+2	wanted	to:98,you:86,a:82,some:78
+2	need	to:98,a:90,some:86,help:84,you:82,more:80,it:78
+2	needs	to:98,a:88,more:84,some:80
+2	like	to:95,a:92,this:88,that:86,the:84,it:82,you:80
+2	love	you:98,it:94,this:92,to:90,that:88,the:84
+2	know	what:94,if:92,how:90,that:88,about:86,where:84,when:82,why:80
+2	think	so:94,that:92,it:90,about:88,we:86,you:84,i:82
+2	hope	you:96,so:92,everything:90,it:88,that:86,we:84,to:82
+2	wish	you:96,i:90,we:84,it:80
+2	feel	like:96,good:90,better:88,free:86,so:82
+2	looks	like:96,great:94,good:92,amazing:86,nice:84
+2	sounds	good:98,great:96,like:92,awesome:88,perfect:86,nice:82
+2	makes	sense:96,me:92,it:88,a:84
+2	let	me:98,us:92,you:90,it:84,them:80
+2	let's	go:96,do:94,see:90,get:88,meet:86,talk:84,try:82
+2	see	you:98,if:90,what:88,the:84,it:82,that:80
+2	look	at:96,forward:90,like:88,for:86,great:82,good:80
+2	looking	for:96,forward:94,at:90,good:86,great:84
+2	come	over:92,back:90,on:88,to:86,with:84,here:82
+2	coming	over:92,back:90,home:88,soon:86,to:84
+2	go	to:96,home:92,back:90,out:88,ahead:86,with:84,for:82
+2	get	a:94,back:92,it:90,the:88,to:86,some:84,ready:82,home:80,out:78
+2	got	it:96,a:92,to:90,the:88,back:84,home:82,some:80
+2	getting	ready:92,a:90,back:86,better:84,late:82,there:80
+2	make	sure:96,it:92,a:90,sense:86,me:82
+2	take	a:95,care:94,it:88,the:86,some:84,your:82,time:80
+2	give	me:96,you:92,it:88,a:86,him:82,her:80
+2	tell	me:98,you:90,him:86,her:84,them:82
+2	ask	you:94,him:88,her:86,for:84,about:82
+2	talk	to:96,about:92,later:88,soon:86,with:84
+2	call	you:96,me:94,back:88,later:84,him:80
+2	send	me:96,you:94,it:90,the:88,a:86
+2	sent	you:96,it:92,the:88,a:86,me:84
+2	check	it:94,out:92,the:90,my:86,with:82
+2	try	to:96,it:92,again:88,this:86,a:84
+2	trying	to:98,out:86,it:82,my:78
+2	wait	for:96,a:92,until:86,here:82
+2	waiting	for:98,on:86,to:84,at:80
+2	work	on:94,with:92,for:88,today:86,tomorrow:84,out:82,from:80
+2	working	on:96,from:92,today:88,late:86,with:84,out:82
+2	thank	you:99,god:84
+2	thanks	so:96,for:95,a:92,again:90,man:84,buddy:80
+2	good	morning:96,night:95,afternoon:92,evening:90,idea:88,luck:86,job:85,to:84,news:82,time:80
+2	happy	birthday:98,new:92,to:90,for:88,holidays:86,friday:82,monday:80
+2	merry	christmas:99
+2	sorry	for:94,about:92,to:90,i:88,i'm:86,if:82
+2	excuse	me:99
+2	no	problem:98,worries:96,way:92,one:90,need:86,idea:84,thanks:82
+2	not	sure:96,really:94,yet:92,at:90,a:88,going:86,too:84,bad:82,now:80
+2	of	course:98,the:94,us:88,them:86,my:84,all:82,it:80
+2	for	the:95,me:92,you:90,a:88,sure:86,now:84,example:82,some:80
+2	to	be:96,do:94,the:92,get:90,go:88,see:86,make:84,you:82,me:80,have:78,work:76
+2	in	the:96,a:92,my:88,front:84,case:82,time:80,person:78,touch:76
+2	on	the:96,my:94,it:90,time:88,your:86,a:84,top:80,monday:78
+2	at	the:96,all:92,home:90,work:88,least:86,first:84,night:82,this:80
+2	with	you:96,me:94,the:92,a:88,my:86,it:84,us:82,that:80
+2	from	the:96,home:92,my:88,you:86,here:84,now:82,work:80
+2	about	the:95,it:94,to:92,that:90,you:88,this:86,my:84
+2	by	the:96,myself:88,now:86,tomorrow:84,then:82
+2	up	to:96,for:90,with:88,in:86,and:84,the:82
+2	out	of:96,there:90,for:88,the:86,with:84,to:82
+2	back	to:96,home:92,in:90,soon:88,later:86,at:84,on:82
+2	right	now:98,here:92,away:90,back:88,there:86
+2	just	a:95,got:92,want:90,wanted:88,in:86,like:84,let:82,checking:80,finished:78
+2	so	much:96,good:92,sorry:90,far:88,glad:86,excited:84,nice:82,happy:80
+2	very	much:96,good:94,nice:90,well:88,happy:86,soon:84,important:82
+2	too	much:96,late:92,bad:90,many:88,good:86,busy:84,far:82
+2	more	than:96,time:90,info:86,information:84,details:82,or:80
+2	a	lot:96,few:94,little:92,good:90,great:88,bit:86,new:84,quick:82,minute:80,second:78
+2	the	same:94,best:92,way:90,time:88,other:86,only:84,first:82,next:80,whole:78,app:76
+2	my	way:96,phone:90,friend:88,family:86,house:84,car:82,bad:80,mom:78,dad:76
+2	your	day:94,time:92,way:90,phone:88,help:86,name:84,email:82,family:80
+2	our	way:92,team:90,best:88,house:86,meeting:84,plan:82
+2	all	good:96,the:94,day:90,right:88,of:86,set:84,done:82
+2	some	time:94,food:90,more:88,help:86,coffee:84,water:82,people:80
+2	any	time:96,idea:92,questions:90,updates:88,news:86,other:84
+2	every	day:98,time:94,single:90,morning:88,week:86,night:84
+2	next	week:98,time:94,month:90,year:88,day:86,friday:84,monday:82
+2	last	night:98,week:95,time:92,year:90,month:88,minute:84
+2	this	morning:96,week:94,weekend:92,afternoon:90,evening:88,time:86,year:84
+2	as	soon:96,well:94,a:90,much:88,far:86,long:84
+2	if	you:98,i:94,we:92,it:90,not:88,that:86,there:84
+2	when	you:96,i:94,we:92,it:88,they:84
+2	because	i:96,it:94,of:92,we:88,you:86,they:84
+2	please	let:96,send:92,check:88,call:86,help:84,make:82
+2	hey	there:96,man:90,bro:88,guys:86,how:84,what's:82
+2	hello	there:95,everyone:92,how:88,friend:84
+2	hi	there:96,everyone:92,how:88
+2	yes	please:96,of:92,i:90,it:88,that:86,sir:82
+2	yeah	i:94,that's:92,for:90,sure:88,definitely:86
+2	okay	sounds:94,great:92,cool:90,thanks:88,got:86,see:84
+2	ok	sounds:94,great:92,cool:90,thanks:88,got:86,see:84
+2	sure	thing:96,no:92,i:90,we:88,sounds:84
+2	almost	there:98,done:96,ready:92,home:90,forgot:86
+2	pretty	good:96,much:94,sure:90,cool:88,nice:86
+2	kind	of:99
+2	sort	of:99
+2	lot	of:99
+2	lots	of:99
+2	front	of:99
+2	instead	of:99
+2	ahead	of:96
+2	one	of:96,more:94,day:88,second:86,minute:84,thing:82
+2	few	minutes:96,days:94,hours:92,weeks:88,more:86
+2	couple	of:99
+2	brand	new:98
+2	real	quick:96,time:92,life:90
+2	long	time:96,day:90,way:88
+2	first	time:96,of:94,day:90,thing:88
+2	same	here:96,time:94,thing:92,day:88
+2	other	day:94,hand:92,one:90,side:88
+2	free	time:94,to:92,today:90,tomorrow:88
+
+# ---- Trigrams ----------------------------------------------------------------------------------
+3	how are	you:99,they:85,we:84,things:82
+3	are you	doing:96,going:94,free:90,ready:88,coming:86,sure:84,there:82,okay:80
+3	what are	you:99,we:86,they:84,the:82
+3	where are	you:99,we:86,they:84
+3	who are	you:98,they:84
+3	how is	it:96,everything:94,your:90,that:86,work:84
+3	is it	possible:92,okay:90,good:88,working:86,ready:84,going:82
+3	what is	the:95,your:92,going:90,this:88,that:86,happening:84
+3	what do	you:98,we:88,i:86,they:82
+3	do you	want:96,have:94,know:92,think:90,need:88,like:86,mind:84,mean:82
+3	did you	get:96,see:94,have:90,go:88,know:86,make:84,find:82
+3	can you	send:95,help:94,please:92,call:88,check:86,tell:84,give:82,come:80
+3	could you	please:96,send:94,help:92,check:88,tell:86,give:84
+3	would you	like:98,mind:92,be:90,rather:84
+3	will you	be:96,come:90,send:86,have:84
+3	i am	going:95,not:94,so:90,sorry:88,good:86,here:84,on:82,just:80,ready:78
+3	i have	a:96,to:95,been:90,some:86,no:84,the:82,it:80
+3	i don't	know:98,think:96,want:92,have:90,mind:88,need:86,remember:84,care:82
+3	i didn't	know:96,get:92,see:90,mean:88,have:86,want:84
+3	i can't	wait:98,believe:94,make:90,find:88,do:86,get:84
+3	i will	be:96,let:94,send:90,call:88,check:86,see:84,do:82
+3	i would	like:96,love:94,be:90,say:84
+3	i want	to:99,you:88,a:86,some:82
+3	i need	to:99,a:92,some:88,help:86,your:84
+3	i think	so:95,it:94,we:92,that:90,i:88,you:86
+3	i hope	you:98,so:94,everything:92,it:90,we:86
+3	i just	got:96,wanted:94,want:90,finished:88,sent:86,saw:84
+3	i love	you:99,it:94,this:92,that:90
+3	i know	right:94,what:92,that:90,how:88,you:86
+3	i'm on	my:98,the:90,it:88
+3	on my	way:99,phone:88,own:86,mind:84
+3	on the	way:98,phone:90,other:88,same:86,weekend:84
+3	in the	morning:96,middle:92,end:90,same:88,world:86,office:84,car:82
+3	at the	moment:96,same:94,end:92,office:88,time:86,store:84
+3	by the	way:99,end:90,time:88
+3	for the	first:92,rest:90,update:88,help:86,day:84,weekend:82
+3	thank you	so:98,very:94,for:92,all:86,again:84
+3	you so	much:99
+3	thanks so	much:99
+3	thanks a	lot:98,ton:92,million:88
+3	thanks for	the:96,letting:92,sending:90,your:88,helping:86,everything:84
+3	let me	know:99,see:92,check:90,help:86,call:84
+3	let us	know:98,see:88,go:84
+3	see you	soon:98,later:96,tomorrow:94,then:92,there:90,tonight:88
+3	talk to	you:99,me:88,him:84,her:82
+3	to you	soon:96,later:94,tomorrow:90,about:86
+3	looking forward	to:99
+3	forward to	it:96,seeing:94,hearing:92,working:88,the:86
+3	as soon	as:99
+3	soon as	possible:98,i:94,we:90,you:88
+3	a lot	of:99
+3	a little	bit:98,more:92,late:90,while:88
+3	a few	minutes:98,days:94,hours:92,weeks:88,more:86
+3	a couple	of:99
+3	in front	of:99
+3	at least	we:90,i:88,a:86,it:84,one:82
+3	of course	i:94,you:92,not:90,we:88
+3	no problem	at:96,just:88,glad:86
+3	problem at	all:99
+3	not at	all:99
+3	you're welcome	anytime:92,glad:88
+3	sounds good	to:96,see:92,thanks:90
+3	good to	me:96,know:94,hear:92,see:90,go:88
+3	great to	hear:96,see:94,know:90
+3	nice to	meet:98,see:94,hear:90
+3	happy to	help:98,hear:92,see:90,be:88
+3	sorry to	hear:96,bother:92,miss:90,keep:88
+3	sorry for	the:98,being:92,taking:88,my:86
+3	for the	delay:96,late:94,wait:90,inconvenience:88
+3	the same	time:96,thing:94,way:90,day:88
+3	the other	day:96,hand:94,side:90,one:88
+3	in case	you:96,we:90,i:88,of:86
+3	make sure	you:96,to:94,it:92,we:90,that:88
+3	take care	of:98,and:88
+3	have a	great:98,good:96,nice:94,wonderful:90,safe:88,quick:84,look:82
+3	have to	go:96,be:94,do:92,get:90,work:88,see:86
+3	going to	be:98,do:94,go:92,get:90,have:88,take:86,see:84
+3	want to	go:96,be:94,do:92,see:90,get:88,know:86,come:84,make:82
+3	need to	be:96,get:94,do:92,go:90,know:88,check:86,make:84
+3	like to	know:94,see:92,go:90,be:88,have:86,get:84
+3	going on	with:94,today:90,here:88,tonight:86
+3	what's going	on:99
+3	how's it	going:99
+3	it going	today:92,man:88,bro:86
+3	all the	best:96,time:94,way:92,details:86
+3	one of	the:98,my:94,us:88
+3	out of	the:96,here:92,town:90,office:88,nowhere:84
+3	back to	you:96,work:94,home:92,the:90,sleep:88
+3	get back	to:99,home:90,in:86
+3	right now	i:92,but:90,so:88,if:86
+3	just wanted	to:99
+3	wanted to	let:96,check:94,see:92,ask:90,say:88,thank:86,make:84
+3	happy birthday	to:96,hope:92,my:88
+3	good morning	everyone:94,how:92,hope:90
+3	good night	sleep:94,love:92,see:90
+3	if you	want:96,need:95,have:94,can:92,are:90,don't:88,get:86
+3	when you	get:96,are:94,have:92,can:90,come:86
+3	you get	a:96,home:94,there:92,back:90,here:88,it:86
+3	get a	chance:98,new:90,few:88,quick:86
+3	working from	home:98,the:88
+3	for a	few:96,minute:94,second:92,bit:90,while:88,quick:86
+3	wait a	second:96,minute:94,sec:90
+3	give me	a:98,some:88,the:86
+3	send me	the:96,a:94,your:90,that:88
+3	that sounds	great:98,good:96,awesome:92,like:90,perfect:88
+3	that makes	sense:99
+3	it makes	sense:98
+3	be right	back:98,there:96
+3	i'll be	there:96,right:94,back:92,home:90,ready:88,able:86
+3	be able	to:99
+3	able to	make:94,get:92,go:90,do:88,see:86,help:84
+3	i'm going	to:99
+3	we're going	to:99
+3	are going	to:99
+3	let you	know:99
+3	i'll let	you:99
+3	don't worry	about:98,i:90,it's:88
+3	worry about	it:99,that:92
+3	no worries	at:96,thanks:90
+3	worries at	all:99
+3	do not	know:94,worry:92,forget:90,have:88,want:86
+3	don't forget	to:99,about:90
+3	first of	all:99
+3	on your	way:96,own:92,phone:88
+3	in touch	with:96,soon:92
+3	each other	soon:92,out:88
+3	more than	welcome:94,enough:92,happy:90
+3	just in	case:99,time:94
+3	at this	point:96,time:94,moment:92
+3	at any	time:96,point:90
+3	next to	the:96,me:92,you:88
+3	close to	the:94,home:92,me:88
+3	trying to	get:96,figure:94,find:92,make:90,do:88
+3	figure out	how:96,what:94,why:90
+3	reach out	to:98,if:92
+3	check out	the:96,this:94,my:88
+3	hang out	with:94,later:90,soon:88,tomorrow:86
+3	going out	for:94,to:92,tonight:90,with:88
+3	come over	here:92,to:90,later:88,tonight:86

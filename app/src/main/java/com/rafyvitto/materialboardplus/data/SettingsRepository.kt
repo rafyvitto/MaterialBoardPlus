@@ -39,6 +39,18 @@ enum class OneHandedMode(val key: String) {
     }
 }
 
+/** Split keyboard behavior for book-style foldables and wide screens. */
+enum class SplitKeyboardMode(val key: String, val label: String) {
+    AUTO("auto", "Auto"),
+    ALWAYS("always", "Always"),
+    OFF("off", "Off"),
+    ;
+
+    companion object {
+        fun fromKey(key: String?) = entries.find { it.key == key } ?: AUTO
+    }
+}
+
 /** Every user-adjustable keyboard option. Defaults mirror Gboard / FUTO defaults. */
 data class KeyboardSettings(
     val theme: ThemeOptions = ThemeOptions(),
@@ -67,6 +79,8 @@ data class KeyboardSettings(
     val keyHeightScale: Float = 1f,
     val longPressDelayMs: Int = 300,
     val oneHanded: OneHandedMode = OneHandedMode.OFF,
+    /** Split keyboard across the hinge on unfolded book-style foldables. */
+    val splitKeyboard: SplitKeyboardMode = SplitKeyboardMode.AUTO,
     // ---- Gestures ------------------------------------------------------------------------------
     /** Slide on the space bar to move the cursor. */
     val spaceCursor: Boolean = true,
@@ -118,6 +132,7 @@ class SettingsRepository(private val context: Context) {
         val keyHeight = floatPreferencesKey("key_height")
         val longPress = intPreferencesKey("long_press_ms")
         val oneHanded = stringPreferencesKey("one_handed")
+        val splitKeyboard = stringPreferencesKey("split_keyboard")
         val spaceCursor = booleanPreferencesKey("space_cursor")
         val backspaceSwipe = booleanPreferencesKey("backspace_swipe")
         val haptics = booleanPreferencesKey("haptics")
@@ -168,6 +183,7 @@ class SettingsRepository(private val context: Context) {
             keyHeightScale = this[Keys.keyHeight] ?: d.keyHeightScale,
             longPressDelayMs = this[Keys.longPress] ?: d.longPressDelayMs,
             oneHanded = OneHandedMode.fromKey(this[Keys.oneHanded]),
+            splitKeyboard = SplitKeyboardMode.fromKey(this[Keys.splitKeyboard]),
             spaceCursor = this[Keys.spaceCursor] ?: d.spaceCursor,
             backspaceSwipe = this[Keys.backspaceSwipe] ?: d.backspaceSwipe,
             haptics = this[Keys.haptics] ?: d.haptics,
@@ -212,6 +228,7 @@ class SettingsRepository(private val context: Context) {
     suspend fun setKeyHeightScale(v: Float) = set { it[Keys.keyHeight] = v.coerceIn(0.8f, 1.4f) }
     suspend fun setLongPressDelay(v: Int) = set { it[Keys.longPress] = v.coerceIn(150, 700) }
     suspend fun setOneHanded(v: OneHandedMode) = set { it[Keys.oneHanded] = v.key }
+    suspend fun setSplitKeyboard(v: SplitKeyboardMode) = set { it[Keys.splitKeyboard] = v.key }
     suspend fun setSpaceCursor(v: Boolean) = set { it[Keys.spaceCursor] = v }
     suspend fun setBackspaceSwipe(v: Boolean) = set { it[Keys.backspaceSwipe] = v }
     suspend fun setHaptics(v: Boolean) = set { it[Keys.haptics] = v }

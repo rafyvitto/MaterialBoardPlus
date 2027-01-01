@@ -100,6 +100,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rafyvitto.materialboardplus.data.DictionaryRepository
 import com.rafyvitto.materialboardplus.data.KeyboardSettings
+import com.rafyvitto.materialboardplus.data.SplitKeyboardMode
 import com.rafyvitto.materialboardplus.keyboard.LetterLayout
 import com.rafyvitto.materialboardplus.ui.components.PageScaffold
 import com.rafyvitto.materialboardplus.ui.theme.AccentColorOption
@@ -156,7 +157,7 @@ enum class SettingsDestination(
         route = Route.KEYS,
         title = "Keys & gestures",
         group = SettingsGroup.TYPING,
-        keywords = "keys gestures number row hints popup long press delay space bar cursor swipe delete one handed",
+        keywords = "keys gestures number row hints popup long press delay space bar cursor swipe delete one handed split foldable book crease thumb",
     ),
     FEEDBACK(
         route = Route.FEEDBACK,
@@ -1092,6 +1093,20 @@ internal fun KeysSettingsContent(vm: SettingsViewModel, s: KeyboardSettings) {
             checked = s.backspaceSwipe,
             onCheckedChange = { v -> vm.update { setBackspaceSwipe(v) } },
         )
+    }
+
+    SettingsSectionGroup(
+        title = "Foldable & split keyboard",
+        footer = "Automatically splits letter and symbol rows across the crease on unfolded book-style foldables, with a thumb spacebar on each half.",
+    ) {
+        Box(modifier = Modifier.padding(16.dp)) {
+            SettingsSegmentedTrack(
+                options = SplitKeyboardMode.entries,
+                selected = s.splitKeyboard,
+                label = { it.label },
+                onPick = { mode -> vm.update { setSplitKeyboard(mode) } },
+            )
+        }
     }
 }
 

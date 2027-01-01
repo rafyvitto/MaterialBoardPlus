@@ -149,7 +149,8 @@ class KeyboardController(
             loadedLanguages = langs
             scope.launch {
                 val lists = dictionaryRepo.loadAll(langs)
-                engine.setDictionaries(lists)
+                val ngrams = dictionaryRepo.loadAllNgrams(langs)
+                engine.setDictionaries(lists, ngrams)
                 dictionariesReady = lists.isNotEmpty()
                 updateSuggestions()
             }
@@ -345,10 +346,10 @@ class KeyboardController(
         }
         val conn = ic ?: return
         val typed = composing.toString()
-        val prev = previousWord()
+        val (prev2, prev1) = previousWords()
         var finalWord = typed
         if (autoCorrect && settings.autoCorrect && editor.autoCorrect && dictionariesReady && typed != ignoreAutocorrectFor) {
-            resultFor(typed, prev).autoCorrect?.let { finalWord = it.text }
+            resultFor(typed, prev2, prev1).autoCorrect?.let { finalWord = it.text }
         }
         conn.commitText(finalWord + separator, 1)
         if (composingStart >= 0) expect(composingStart + finalWord.length + separator.length)
@@ -356,7 +357,7 @@ class KeyboardController(
         composingText = ""
         composingStart = -1
         lastCorrection = if (finalWord != typed && separator == " ") Correction(typed, finalWord, separator) else null
-        learn(prev, finalWord)
+        learn(prev1, finalWord)
         engine.onCommitted(finalWord)
         ignoreAutocorrectFor = null
     }
@@ -378,8 +379,8 @@ class KeyboardController(
         history.record(previous, word, weight)
     }
 
-    private fun resultFor(typed: String, prev: String?): SuggestionResult =
-        if (lastResult.typed == typed) lastResult else engine.suggest(typed, prev, autoCorrectEnabled = true).also { lastResult = it }
+    private fun resultFor(typed: String, prev2: String?, prev1: String?): SuggestionResult =
+        if (lastResult.typed == typed) lastResult else engine.suggest(typed, prev2, prev1, autoCorrectEnabled = true).also { lastResult = it }
 
     fun space() {
         val now = SystemClock.uptimeMillis()
@@ -443,7 +444,12 @@ class KeyboardController(
         val conn = ic ?: return
         val action = editor.enterAction
         when {
-            action != EditorInfo.IME_ACTION_NONE -> conn.performEditorAction(action)
+            action != EditorInfo.IME_ACTION_NONE -> {
+                val handled = conn.performEditorAction(action)
+                if (!handled && action == EditorInfo.IME_ACTION_SEARCH) {
+                    host.sendKey(KeyEvent.KEYCODE_ENTER)
+                }
+            }
             editor.inputType == 0 -> host.sendKey(KeyEvent.KEYCODE_ENTER)
             else -> commit("\n")
         }
@@ -579,17 +585,17 @@ class KeyboardController(
             willAutoCorrect = false
             return
         }
-        val prev = previousWord()
+        val (prev2, prev1) = previousWords()
         if (typed.isEmpty()) {
             willAutoCorrect = false
-            emojiSuggestions = if (settings.emojiSuggestions && prev != null) EmojiData.suggestionsFor(prev) else emptyList()
+            emojiSuggestions = if (settings.emojiSuggestions && prev1 != null) EmojiData.suggestionsFor(prev1) else emptyList()
             if (!settings.nextWordPrediction) {
                 suggestions = emptyList()
                 return
             }
             val capitalize = shift != ShiftState.OFF
             suggestJob = scope.launch {
-                val p = withContext(Dispatchers.Default) { engine.predict(prev, 3) }
+                val p = withContext(Dispatchers.Default) { engine.predict(prev2, prev1, 3) }
                 suggestions = if (capitalize) p.map { it.copy(text = it.text.replaceFirstChar { c -> c.titlecase() }) } else p
             }
             return
@@ -597,7 +603,7 @@ class KeyboardController(
         emojiSuggestions = if (settings.emojiSuggestions) EmojiData.suggestionsFor(typed) else emptyList()
         val allowAuto = settings.autoCorrect && editor.autoCorrect
         suggestJob = scope.launch {
-            val r = withContext(Dispatchers.Default) { engine.suggest(typed, prev, allowAuto) }
+            val r = withContext(Dispatchers.Default) { engine.suggest(typed, prev2, prev1, allowAuto) }
             if (composing.toString() == typed) {
                 lastResult = r
                 suggestions = r.candidates
@@ -758,19 +764,31 @@ class KeyboardController(
 
     private fun textBefore(n: Int): String = ic?.getTextBeforeCursor(n, 0)?.toString().orEmpty()
 
-    /** The word right before the composing word / cursor, separated only by spaces. */
-    private fun previousWord(): String? {
-        var before = textBefore(64)
+    /** Up to two words right before the composing word / cursor, separated only by spaces. */
+    private fun previousWords(): Pair<String?, String?> {
+        var before = textBefore(96)
         if (composing.isNotEmpty() && before.endsWith(composing)) before = before.dropLast(composing.length)
-        return PREVIOUS_WORD.find(before)?.groupValues?.get(1)?.lowercase()
+        val trimmed = before.trimEnd { it == ' ' || it == '\t' }
+        if (trimmed.isEmpty() || TRAILING_PUNCTUATION.containsMatchIn(trimmed)) {
+            return Pair(null, null)
+        }
+        val matches = PREVIOUS_WORDS.findAll(trimmed).map { it.value.lowercase() }.toList()
+        if (matches.isEmpty()) return Pair(null, null)
+        val prev1 = matches.last()
+        val prev2 = if (matches.size >= 2) matches[matches.size - 2] else null
+        return Pair(prev2, prev1)
     }
+
+    /** The word right before the composing word / cursor, separated only by spaces. */
+    private fun previousWord(): String? = previousWords().second
 
     companion object {
         private const val DOUBLE_SPACE_MS = 600L
         private const val DOUBLE_TAP_MS = 350L
         private const val MAX_WORD = 48
         private const val SWIPE_LOOKBACK = 600
-        private val PREVIOUS_WORD = Regex("([\\p{L}'’]+) +$")
+        private val TRAILING_PUNCTUATION = Regex("[.!?;\n]\\s*$")
+        private val PREVIOUS_WORDS = Regex("[\\p{L}'’]+")
         const val SEPARATOR_PUNCTUATION = ".,!?;:)]}\"¿¡(…"
         const val SPACE_SWAP_PUNCTUATION = ".,!?;:)…"
 
